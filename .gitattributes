@@ -1,2 +1,3 @@
 fields/**/world.py -text
 renderer.py -text
+blender/lego_*.py -text -diff

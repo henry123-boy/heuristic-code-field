@@ -56,4 +56,8 @@ The last two arguments are azimuth and polar angle in radians. The 496 B field i
 
 We used the same 100 training views throughout. We selected the best measured candidate per budget using the 100 validation views. Scores are the mean of [per-view RGB PSNR](psnr.csv) on white, with foreground restricted to reference alpha above 0.5. The 200 test images were excluded from this comparison.
 
-Going from 10 to 30 kB improved mean PSNR by 3.366 dB. These are single-scene results across several model variants. This release includes the fitted fields, renderer and evaluation code only.
+Going from 10 to 30 kB improved mean PSNR by 3.366 dB. These are single-scene results across several model variants.
+
+## Editable Blender meshes
+
+[Download the three models and code](https://github.com/henry123-boy/heuristic-code-field/releases/download/blender-v1/lego-blender.zip) or [compare the meshes and standalone Python programs](blender/). Each `.blend` opens with an editable triangle mesh, vertex colors and camera 13. The mesh programs include their own renderer and camera poses, so their byte counts are separate from the field ladder.
