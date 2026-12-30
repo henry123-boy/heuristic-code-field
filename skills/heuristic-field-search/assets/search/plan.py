@@ -8,14 +8,23 @@ def trial(cap,algorithm,variant,control=False):
             "algorithm":algorithm, "variant":variant}
 
 
+def retained():
+    p = Path("incumbents.json")
+    return json.loads(p.read_text()) if p.exists() else {}
+
+
 def controls(caps):
-    return {f"B{k}":trial(k,"fourier",0,True) for k in caps}
+    old=retained()
+    return {("A" if str(k) in old else "B")+str(k):old.get(str(k),trial(k,"fourier",0,True))
+            for k in caps}
 
 
 def pilots(caps):
     # File ceilings, actual dimensions and resolutions are derived inside each plugin.
     result = {}
     for k in caps:
+        if str(k) in retained():
+            result[f"B{k}"]=trial(k,"fourier",0)
         result[f"F{k}"]=trial(k,"fourier",1)
         if k >= 5000:
             result[f"V{k}"]=trial(k,"wave",0)

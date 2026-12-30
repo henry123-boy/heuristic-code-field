@@ -151,7 +151,7 @@ def main():
     if a.agent_command and not locked and not decided:
         for task in ("propose","judge"):
             if not failure.exists():
-                ask(task)
+                ask(task, *(["--diversify"] if task=="judge" else []))
     if not locked:
         training=stage(work,source,"train")
         event("train",**training)

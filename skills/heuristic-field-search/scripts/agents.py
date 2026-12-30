@@ -6,6 +6,7 @@ text-only CLI in a training-only environment. A fresh cwd is not a sandbox.
 """
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+import diversity
 import json
 from pathlib import Path
 import re
@@ -103,6 +104,7 @@ def main():
     p.add_argument("--command", default="agy", help="agy or a trusted stdin CLI, e.g. 'python /abs/agent.py'")
     p.add_argument("--agents", type=int, default=4)
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--diversify",action="store_true",help="Audit mechanism coverage before judging. Retry one batch on collapse.")
     p.add_argument("--timeout", type=int, default=420, help="agent deadline in seconds")
     p.add_argument("--brief", type=Path, help="verbatim replacement for the default brief")
     p.add_argument("--caps", type=int, nargs="+", default=DEFAULT_CAPS)
@@ -137,7 +139,19 @@ def main():
                 if not proposal:
                     raise ValueError(f"Missing reply from agent {i}")
                 records[str(i)] = proposal
+            if a.diversify:
+                report = diversity.audit(a, task, records, exchange)
+                # Primary mechanisms get one nomination per family. Preserve
+                # smaller-budget alternatives even in a duplicate proposal.
+                print("Distinct mechanisms",len(report["representatives"]),"target",report["target"],flush=True)
             material = "Independent proposals\n" + json.dumps(records, ensure_ascii=False)
+            if a.diversify:
+                material += ("\nGrouped primary mechanisms " + json.dumps(report["rounds"][-1]["groups"])
+                    + "\nEach group has one nomination. Repetition is not evidence. "
+                    "Also inspect every proposal's fallback at each smaller cap. "
+                    "List distinct alternatives by proposal ID and cap, even for duplicate primary "
+                    "mechanisms. Nominate a small-budget alternative separately for implementation. "
+                    "State clearly when coverage fell short of " + str(report["target"]) + " groups.")
             name = "judge"
         else:
             diagnostics = train_json(a.input)

@@ -52,3 +52,13 @@ python "$WORK/bundle/verify.py"
 ```
 
 Inspect `decision.json`, `trials.json` and `train.json`. Each cap retains one baseline and the best non-control training preview. Validation considers every eligible frozen file. Test evaluates all frozen files and reports the choices already made. Keep any post-test ideas for a new study marked as replay.
+
+## Preserve an earlier result
+
+There are two different research questions. For independent discovery keep the earlier solution out of the prompts and label the run blind only if the proposers had no access. For an improvement study retain an earlier same-scene program as a fixed control. After `study --until init`, before fitting, use the following with an existing trusted, strictly locked study. Replace the IDs with the controls to preserve.
+
+```sh
+python "$KIT/scripts/retain.py" "$WORK" /path/to/earlier-study R5000 R10000 R30000
+```
+
+This checks the training fingerprint, scene, counts, renderer, source lock and bytes. A published or evaluated source requires replay history. Use the full earlier work directory or a release with `train-source.json`. Only the chosen field programs enter the model directory. Each retained file occupies the fixed control slot at its cap. The standard control moves into the challenger pool. Unspecified caps keep their usual control. The reviewer can see retained training scores but cannot refit an opaque retained file. The validation frontier will include the old program even if no new candidate improves it. This preserves validation performance under an identical deterministic evaluation. It does not guarantee test performance. Never transfer a fitted file between scenes. Refit the prior algorithm on the new training images first.

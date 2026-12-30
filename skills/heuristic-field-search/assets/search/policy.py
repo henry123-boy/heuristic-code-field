@@ -33,6 +33,8 @@ def collect():
               available={'fourier':'0 control, 1 shifted, 2 skip (>= 5000 B only)',
                          'wave':'0 spatial, 1 lifting, both >= 5000 B','siren':'0 standard, 1 lower bandwidth','reflect':'0 reflection, 1 direct, >= 5000 B'},
               defaults={'mask_weight':.11,'lr_scale':1.,'steps':[2400,6000,1400]})
+    if any(r['algorithm']=='retained' for r in rows):
+        data['available']['retained']='Fixed control only. Never select as refit parent.'
     for name,entry in registry().items():
         data['available'][name]=dict(description=entry['description'],variants=list(range(entry['variants'])))
     write(Path('diagnostics.json'),data)
@@ -61,7 +63,7 @@ def propose(rows):
     # The internal policy responds separately to each budget and error region.
     actions=[]
     for cap in sorted(set(r['cap_B'] for r in rows)):
-        pool=[r for r in rows if r['cap_B']==cap]
+        pool=[r for r in rows if r['cap_B']==cap and r['algorithm']!='retained']
         top=max(pool,key=lambda r:(r['psnr'],-r['bytes']))
         contour=top.get('contour_mse') or 0.
         inside=top.get('interior_mse') or 0.
@@ -84,6 +86,7 @@ def compile_plan(rows,actions):
         if set(a)!={'parent','variant','lr_scale','mask_weight','steps_scale'} or a['parent'] not in index:
             raise ValueError('Unknown trial, incomplete action or unrecognized control')
         src=index[a['parent']]
+        if src['algorithm']=='retained':raise ValueError('Retained controls cannot be refit')
         k=src['cap_B']
         v=a['variant']
         variants=3 if src['algorithm']=='fourier' and k>=5000 else 2

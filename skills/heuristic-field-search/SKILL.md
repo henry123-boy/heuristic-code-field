@@ -29,6 +29,10 @@ python skills/heuristic-field-search/scripts/search.py runs/drums \
 
 The default uses the built-in policy. Add `--agent-command agy` for a configured text agent. Read [the agent bridge](references/roles/bridge.md) before sending prompts. For blind proposals share only the anonymous task. Keep the scene name, prior solutions, algorithm suggestions and held-out observations out of the prompt and accessible context. If that separation fails, label the proposal informed.
 
+## Detect repetition before spending compute
+
+Count distinct ways of storing and reconstructing geometry, then count the proposals actually implemented. Check the agent coverage log. Review each budget's fallback independently. Preserve a trial ledger with separate statuses for proposed, implemented, trained and measured. For an improvement run [retain the previous control](references/plugins.md#preserve-an-earlier-result) when available. Keep retrieved prior solutions separate from blind discoveries. A larger list of allowed algorithms alone gives no assurance that the controller tried them.
+
 ## Check the handoff between stages
 
 - During fitting, use only training observations. Compare actual exported files on the same training views. Measure byte cost after decoding logic, transforms and all scene-specific parameters are embedded in `world.py`. Exclude only shared libraries, offline fitting, the common renderer and camera inputs. Check that query results survive export.
