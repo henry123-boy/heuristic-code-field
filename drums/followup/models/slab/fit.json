@@ -1,0 +1,20 @@
+{
+  "spec": {
+    "cap_B": 10000,
+    "algorithm": "idea_slab",
+    "variant": 0,
+    "family": "search"
+  },
+  "bytes": 9907,
+  "sha256": "60349389a4a870f181d7c34157b3ad1279377aac8a67ff4c3f7ae8c6560e49b9",
+  "parameters": 10573,
+  "elapsed_s": 39.999,
+  "batch": 384,
+  "steps": [
+    2400,
+    6000,
+    1400
+  ],
+  "max_error": 5.644853939196226e-06,
+  "mean_error": 4.687962226257038e-08
+}

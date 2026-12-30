@@ -10,6 +10,10 @@ All previews use validation camera 13. The NumPy programs and images are reconst
 
 100 training, 100 validation and 200 test views. Benchmark history is marked `fresh`.
 
+## Follow-up after the first benchmark
+
+A second round of blind proposals surfaced [a 993 B CP field](followup/models/recovered/world.py) in a fallback. It reached **15.298 dB** on test, +0.302 dB over R1000. A separate historical CP control reached 20.800 dB at 9,826 B. [See the paired comparisons and prompts](followup/). These replay results are separate from the original locked ladder below.
+
 ## Reproduce a preview
 
 Use Python 3.11 in this folder. The first command checks the saved numbers and hashes with the standard library alone. The preview requires Blender's Python package and NumPy.
@@ -21,6 +25,8 @@ OPENBLAS_NUM_THREADS=1 python replay.py models/R1000/world.py camera.json 0 --ou
 ```
 
 The bundled camera at index 0 is validation view 13. Open `render/0.png`. Use only trusted field programs. The renderer executes Python code.
+
+Replaying a single frame can differ slightly from a batch. On the same host, the standalone R1000 preview differed from the saved frame at 4 of 640,000 pixels. PSNR against the original image changed from 16.014654 to 16.014683 dB. The hashes below refer to the saved outputs.
 
 ## Paired programs
 

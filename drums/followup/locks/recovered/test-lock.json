@@ -1,0 +1,17 @@
+{
+  "protocol": "drums-800-cycles8-white-raw-png-meanPSNR-field-e00a64e51bdb",
+  "models": {
+    "recovered": {
+      "cap_B": 1000,
+      "bytes": 993,
+      "sha256": "c667c03243ee22548fa725d42e9cb85b8db8036f89ee8d46d457c57bbf34970e",
+      "val_psnr": 15.77653733396331,
+      "val_fg": 13.433034917250637,
+      "freeze_sha256": "f29c7036ff3d984479b4db28070b58bb56d629fa9ae78b7f7ef156527d78434e",
+      "val_scores_sha256": "8f2bb0756150f29345cdab5d70df2b16d4838209c3d0cc590a1a1210d6b6a128",
+      "val_summary_sha256": "b3899a25bb04ae89dfe484bfd8bc1b435e7da89056d2dd2a98c70c810811c728"
+    }
+  },
+  "locked_at": "2026-12-30T07:44:18.501209+00:00",
+  "val_dataset_sha256": "85d127ef0cae2ce87956482a5670969c6872580a6bcb9769371697bb935393f9"
+}

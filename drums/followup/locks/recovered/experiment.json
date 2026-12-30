@@ -1,0 +1,16 @@
+{
+  "scene": "drums",
+  "history": "replay",
+  "counts": {
+    "train": 100,
+    "val": 100,
+    "test": 200
+  },
+  "caps": [
+    1000
+  ],
+  "format": "surface800-v1",
+  "scope": "NumPy world.py including decoder and embedded parameters. External renderer, cameras and offline fitting excluded.",
+  "test_policy": "all declared controls, frontier selected on validation",
+  "renderer_sha256": "e00a64e51bdb1ed5500c48a411f467a8b4938356e023ebce7bec102f1248d31e"
+}

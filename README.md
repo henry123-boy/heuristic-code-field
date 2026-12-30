@@ -47,6 +47,8 @@ Four agents received an unnamed reconstruction task with no suggested representa
 
 Foreground PSNR uses pixels with reference alpha above 0.5. The images show validation view 13. The [Drums asset by bryanajones](https://www.blendswap.com/blend/13383) is credited under CC BY in the [dataset notes](drums/dataset/).
 
+A [follow-up with broader proposals](drums/followup/) found a **993 B** fallback that reached **15.298 dB** on the same test set. It is reported separately because the first ladder had already been selected.
+
 ## Chair · can we replace CP?
 
 [Four representations, three budgets](chair/) · [Per-view scores](chair/per-view.csv) · [Agent skill and evaluation harness](skills/)

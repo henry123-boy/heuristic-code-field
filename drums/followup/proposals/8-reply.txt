@@ -1,0 +1,35 @@
+**Multiscale Reaction-Diffusion Tri-Sheet Program (RD-TSP)**
+Store a weight-tied 2D reaction-diffusion PDE that *grows* three orthogonal high-resolution feature sheets at decode time, paired with query-time SDF-marched ambient occlusion (AO) and Spherical-Gaussian (SG) shading.
+
+**Stored Quantities** ($b$-bit uniform quantized with per-tensor fp16 scale/offset, `lzma`+`b85` packed):
+- Isotropic bounds: $\mathbf{c}\in\mathbb{R}^3$, scalar half-extent $h\in\mathbb{R}$.
+- Seed $Z_0\in\mathbb{R}^{3\times s_0\times s_0\times C}$ (planes $p\in\{yz,xz,xy\}$).
+- Shared PDE weights: $W_1\in\mathbb{R}^{(4C+4)\times H}$, $W_2\in\mathbb{R}^{H\times C}$.
+- Modulators: $E\in\mathbb{R}^{3\times H}$, $\Gamma,B\in\mathbb{R}^{L\times K\times H}$, $A\in\mathbb{R}^{L\times K\times C}$.
+- Readout: $R_1\in\mathbb{R}^{2C\times H_r}$, $r_1\in\mathbb{R}^{H_r}$, $R_2\in\mathbb{R}^{H_r\times 6}$, $r_2\in\mathbb{R}^6$.
+- $M$-lobe SG lights: $\mu,\tilde{L}\in\mathbb{R}^{M\times 3}$, $\log\lambda\in\mathbb{R}^M$, $\tilde{\mathbf{e}}_0\in\mathbb{R}^3$, AO gain $\eta\in\mathbb{R}$.
+
+**Exact Reconstruction & Queries**
+*Decode once* from $U=Z_0$: for $\ell=1\dots L$, bilinearly upsample $U$ $2\times$ to $s_\ell=2^\ell s_0$, form $\Phi_\ell(u,v)=[u,v,\sin(2^\ell\pi u),\sin(2^\ell\pi v)]$ on $[-1,1]^2$, and run $k=1\dots K$ steps per plane $p$ using edge-padded central diffs $\partial_u,\partial_v$ and 5-point Laplacian $\Delta$:
+$$D_p=[U_p,\partial_u U_p,\partial_v U_p,\Delta U_p,\Phi_\ell],\quad U_p\leftarrow U_p+A_{\ell,k}\odot(\tanh(\Gamma_{\ell,k}\odot(D_pW_1)+B_{\ell,k}+E_p)W_2).$$
+Cache $P=U\in\mathbb{R}^{3\times s_L\times s_L\times C}$.
+
+*Query* point $\mathbf{x}$ and unit camera-to-point ray $\mathbf{d}$: let $\mathbf{u}=(\mathbf{x}-\mathbf{c})/h$, $\tilde{\mathbf{u}}=\mathrm{clip}(\mathbf{u},-1,1)$, sample $p_0=P_0(\tilde{u}_y,\tilde{u}_z)$, $p_1=P_1(\tilde{u}_x,\tilde{u}_z)$, $p_2=P_2(\tilde{u}_x,\tilde{u}_y)$ bilinearly, fuse $\mathbf{f}=[p_0+p_1+p_2,p_0\odot p_1\odot p_2]$, and compute $\mathbf{y}=\mathrm{SiLU}(\mathbf{f}R_1+r_1)R_2+r_2$. SDF is $s(\mathbf{x})=y_0-\|\mathbf{u}-\tilde{\mathbf{u}}\|_2$ (positive inside); albedo $\mathbf{a}=\sigma(\mathbf{y}_{1:4})$, specular $\kappa=\sigma(y_4)$, roughness $\rho=0.05+0.95\sigma(y_5)$. Compute outward normal $\mathbf{n}=-\nabla_{\mathbf{u}}s/\|\nabla_{\mathbf{u}}s\|$ via 4-point tetrahedral diffs ($\delta=1/s_L$), 4-step AO $v=\mathrm{clip}(1-\eta\sum_{j=1}^4 2^{-j}\max(0,t_j+s(\mathbf{x}+ht_j\mathbf{n})),0,1)$ ($t_j=2^j/s_L$), $\mathbf{r}=\mathbf{d}-2(\mathbf{d}\cdot\mathbf{n})\mathbf{n}$, Fresnel $F=\kappa+(1-\kappa)(1-\max(0,-\mathbf{d}\cdot\mathbf{n}))^5$, and SG color ($\hat{\mu}_m=\mu_m/\|\mu_m\|$, $\mathbf{L}_m,\mathbf{e}_0=\mathrm{softplus}(\tilde{L}_m,\tilde{\mathbf{e}}_0)$, $\tilde{\lambda}_m=(\lambda_m^{-1}+\rho^2)^{-1}$):
+$$c(\mathbf{x},\mathbf{d})=\mathrm{clip}\Big(v\Big[\mathbf{a}\odot\big(\mathbf{e}_0+\sum_m \mathbf{L}_m\max(0,\mathbf{n}\cdot\hat{\mu}_m)\big)+F\sum_m \mathbf{L}_m\tfrac{\tilde{\lambda}_m}{\lambda_m}e^{\tilde{\lambda}_m(\mathbf{r}\cdot\hat{\mu}_m-1)}\Big],0,1\Big).$$
+
+**Initialization & Fit**
+Carve a $128^3$ visual hull from the 100 alpha masks for $(\mathbf{c},h)$ (5% margin); prefit $s$ to its normalized Euclidean SDF (10s, $A=0.05$). Run 10k NeuS volume-rendering steps on $-s$ (annealed sharpness, white-composited RGB MSE, mask BCE, Eikonal loss), 3k implicit-differentiated sphere-tracing steps on $s=0$ to match hard-surface rendering, then 2k straight-through QAT steps with dead-zone L1 tuned to the byte limit. One RTX 3060 fits all five budgets in ~20 min.
+
+**Scaling & 1000B Fallback**
+Scale $(s_0,L,K,C,H,H_r,M)$ and $b\in[5,8]$:
+- 5000B: $(8,5,2,8,36,16,6)$; 10000B: $(8,5,2,12,64,24,8)$; 20000B: $(16,4,3,14,72,28,12)$; 30000B: $(16,4,3,18,96,32,16)$ (all $s_L=256$).
+- **1000B fallback**: drop AO, Fresnel, and hidden readout (linear $2C\to 4$ for $[s,\mathbf{a}]$, 2-lobe Lambertian+ambient) giving ~420B minified code; use $(4,5,1,4,8,0,2)$ (563 params, $b=5$–$6$, $s_L=128$).
+
+**Agent Edits After Failures**
+- *Axis ghosting*: add plane $((x+y)/2,z)$ or shift params from $H$ to $C$.
+- *Specular errors*: add a tiny view residual on $(\mathbf{f},\mathbf{r})$ or raise $M$.
+- *Missing thin parts*: increment $L$ and shift budget from $H$ to $s_0$.
+- *Quantization drop*: use k-means palettes or extend QAT.
+
+**Disproval Test**
+Hold out 10 training views (no eval tuning). At 5000B and 20000B, replace the PDE with directly stored dead-zone quantized 2D Haar-wavelet tri-sheets using equal $s_L,C$, readout, SG shading, and total bytes. If wavelets beat RD-TSP by $>0.5$ dB held-out PSNR, or a raw SH view head beats AO+SG at equal bytes, the decode-compute thesis is falsified.

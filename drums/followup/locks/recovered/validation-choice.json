@@ -1,0 +1,18 @@
+{
+  "plan": "871bf01ab37b0f2d718ff62d7dc32500fd6ffed49ae22576614732987c427632",
+  "val_scores": {
+    "recovered": "8f2bb0756150f29345cdab5d70df2b16d4838209c3d0cc590a1a1210d6b6a128"
+  },
+  "choices": [
+    {
+      "family": "*",
+      "cap_B": 1000,
+      "model": "recovered"
+    },
+    {
+      "family": "search",
+      "cap_B": 1000,
+      "model": "recovered"
+    }
+  ]
+}

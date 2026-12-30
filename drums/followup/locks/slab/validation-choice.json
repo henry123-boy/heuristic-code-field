@@ -1,0 +1,18 @@
+{
+  "plan": "7db82c5147d1d98b889fd171d20a2125f5bc2d630999a279070474cc376d4de6",
+  "val_scores": {
+    "slab": "87d060d863e94db5fa5741c8f11e2338cb00db517910aed6c11e02a0eb9df838"
+  },
+  "choices": [
+    {
+      "family": "*",
+      "cap_B": 10000,
+      "model": "slab"
+    },
+    {
+      "family": "search",
+      "cap_B": 10000,
+      "model": "slab"
+    }
+  ]
+}

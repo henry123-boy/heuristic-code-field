@@ -1,0 +1,31 @@
+**Representation: Spectral Shifted-Hadamard Triplanes (SSHT)**
+No MLP or dense voxels. Three orthogonal 2D cosine-spectrum planes combine via a shifted triple Hadamard product with linear geometry and Spherical-Harmonic (SH) color readouts.
+
+**Equation**
+Map $\mathbf{x}\in\mathbb{R}^3$ to a PCA oriented bounding box (OBB): $\tilde{\mathbf{x}}=\mathbf{T}\mathbf{x}+\mathbf{t}'$, $\mathbf{v}=\operatorname{clip}(\tilde{\mathbf{x}},-1,1)$, $o(\mathbf{x})=\|\tilde{\mathbf{x}}-\mathbf{v}\|_1$. From `int8` spectra $q\in\mathbb{Z}^{3\times{R}\times{F}\times{F}}$ and scales $(s_A,\beta)$ ($A=s_Aq$), define continuous planes on $[-1,1]^2$:
+$$P_c(u,w)_r=\sum_{i,j=0}^{F-1}e^{\beta(i+j)}\cos\tfrac{\pi(u+1)i}{2}\cos\tfrac{\pi(w+1)j}{2}A_{c,r,i,j}.$$
+With $\pi_0(\mathbf{v})=(v_y,v_z)$, $\pi_1=(v_x,v_z)$, $\pi_2=(v_x,v_y)$, form $\mathbf{h}(\mathbf{x})=\prod_{c=0}^2(\mathbf{1}+P_c(\pi_c(\mathbf{v})))\in\mathbb{R}^R$ (spanning linear backprojection, pairwise, and triple-carving terms with unit gradient at $0$). Outputs: positive-inside $s(\mathbf{x})=\mathbf{w}_s^\top\mathbf{h}(\mathbf{x})+b_s-4o(\mathbf{x})$ and $\mathbf{c}(\mathbf{x},\mathbf{d})=\sigma(\sum_{b=0}^{B-1}y_b(\hat{\mathbf{d}})(\mathbf{W}_{c,b}\mathbf{h}(\mathbf{x})+\mathbf{b}_{c,b}))$, real SH $\mathbf{y}$ up to degree 2 ($B\in\{1,4,9\}$).
+
+**Decoding, Fallback, and Scaling**
+Store one `zlib`+`base85` buffer `b`:
+- `b[:4]` (`uint8`): `(R,F,G,B)`.
+- `f=frombuffer(b[4:4+m],float16).astype(float32)` (`m=2*(14+(1+3B)*(R+1))`): `M=f[:12].reshape(3,4)` ($[\mathbf{T},\mathbf{t}']$), `s_A,beta=f[12:14]`, `W=f[14:].reshape(1+3B,R+1)` (row 0: $[\mathbf{w}_s,b_s]$; rows `1:`: `(3,B,R+1)` SH color).
+- `q=frombuffer(b[4+m:],int8).reshape(3,R,F,F)`.
+
+Decode: `b85decode` $\to$ `zlib.decompress` $\to$ unpack arrays $\to$ for `G>0`, compute `j=arange(F)`, `C=exp(beta*j)*cos(linspace(0,pi,G)[:,None]*j)`, `P=einsum('gi,hj,crij->cghr',C,C,q*s_A)` $\to$ `H(x)` (OBB map, clip, 3-plane bilinear lookup, shifted product), `sdf(x)`, `rgb(x,d)`.
+
+**Small-file fallback (1000 B):** Set `G=0, B=1` (drop SH basis) and evaluate the $F=6$ cosine basis directly at continuous $\mathbf{v}$ via `einsum`, omitting grid lookup (~635 B code, ~290 B zlib). If over cap, use `(R=3,F=5)` or raise dead-zone $\tau$.
+
+**Scaling `(R,F,G,B)`** (fixed mechanism; sparse `q` compresses via zlib): 1000 B `(4,6,0,1)`; 5000 B `(8,16,32,4)`; 10000 B `(10,24,48,4)`; 20000 B `(12,36,72,9)`; 30000 B `(16,44,96,9)`.
+
+**Initialization & Fit (RTX 3060)**
+Carve a $128^3$ visual hull from 100 masks; PCA gives $\mathbf{M}$ (5% margin) and 3D EDT gives initial $s_{\text{VH}}$. Fit from 1000 B upward, warm-starting each budget by zero-padding `A` into `[:,:R_prev,:F_prev,:F_prev]`. Minimize white-composited RGB MSE + mask BCE + Eikonal $(\|\nabla{s}\|_2-1)^2$ + frequency-weighted $L_1(A)$ using positive-inside NeuS alpha $\alpha_i=\operatorname{clip}((\sigma(-\beta_ts_i)-\sigma(-\beta_ts_{i+1}))/(\sigma(-\beta_ts_i)+\epsilon),0,1)$ ($\beta_t:20\to400$), then straight-through `int8` QAT, zero-crossing surface-color refinement, and binary search on dead-zone $\tau$ to fit each cap (~20 min total on one RTX 3060; tune only on held-out training views).
+
+**Adaptations After Failures**
+On held-out training views: layered color ghosting $\to$ raise $R$, lower $F$; blurry texture, sharp silhouette $\to$ raise $F,G$, lower $\beta$; specular error $\to$ raise $B$; meshing PSNR drop $\to$ increase final $\beta_t$ and surface-crossing steps.
+
+**Disproving Test**
+Fit 30 KB float then quantized planes on a synthetic object with $>R$ overlapping textured sheets per axis; if meshed training PSNR trails a $96^3$ oracle by $>3$ dB or drops $>2$ dB from `int8`+zlib quantization alone, SSHT is disproved.
+
+**Feasible Alternative: Octree-Bit Quantized Tensor-Train (3D-QTT)**
+Store `M:(3,4)` (`float16`), scales $\boldsymbol{\sigma}:(L,)$ (`float16`), and `int8` cores $\mathbf{G}_1:(8,1,r_1)$, $\mathbf{G}_\ell:(8,r_{\ell-1},r_\ell)$ ($\ell=2..L-1$), $\mathbf{G}_L:(8,r_{L-1},1+3B)$. From $\mathbf{V}_0=[[1]]$, contract $\mathbf{V}_\ell=\operatorname{einsum}(\text{'ni,oij->noj'},\mathbf{V}_{\ell-1},\sigma_\ell\mathbf{G}_\ell).\operatorname{reshape}(8^\ell,r_\ell)$, transpose-unshuffle Morton axes `(2,2,2)*L` into $(2^L)^3\times(1+3B)$, trilinearly interpolate, and dot with $\mathbf{y}_{:B}(\hat{\mathbf{d}})$.

@@ -1,0 +1,19 @@
+{
+  "contract": "41049c9671af9223c00fc5c9b5aa3944d5110f3d7c1ca09dd99b423c9b0cb38e",
+  "strict": true,
+  "models": {
+    "Free10": {
+      "family": "free",
+      "cap_B": 10000,
+      "freeze": "24eddf86e291efb23216b6da597f6529a0c94671b442de759e15a0b7e4d13aaa"
+    }
+  },
+  "engine": {
+    "evaluate.py": "ff7b2d6ca8855eac443aad658e4b3f6b044aa50b384b3b776c9c32dc4382cb48",
+    "renderer.py": "e00a64e51bdb1ed5500c48a411f467a8b4938356e023ebce7bec102f1248d31e",
+    "compare.py": "e2c9df42decd9dbcd0f5f4b147afcaace6e8a85dfd1a0a6f0257dd92a0d56930",
+    "run.py": "db343b0767333a17f3415d40ecb8dc346680eeea1643b684dd01f33e16fbb074",
+    "ladder.py": "94697b2ed3399e11c74dfbb7e8c39729bc041bf251d2f8e786e9f9950457d637"
+  },
+  "frozen_at": "2026-12-30T07:29:38.822213+00:00"
+}

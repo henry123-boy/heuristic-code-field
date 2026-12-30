@@ -1,0 +1,28 @@
+**Surface-Sparse 3D Interpolating-Wavelet Octree + Normal-Reflected SH (SWO-SH)**
+
+Bit-first design: the renderer queries color only on $s(x)=0$, and normals $n(x)$ come free from $s(x)$. SWO-SH prunes empty space via an octree interpolating-wavelet pyramid, decorrelates RGB via per-object KLT, and models specular globally with a reflected-direction SH bank, not per-voxel SH.
+
+**Stored Quantities & Reconstruction**
+An `lzma`+ASCII `b85` payload (~820B NumPy decoder) stores:
+- OBB $(c\in\mathbb{R}^3,R\in SO(3),h\in\mathbb{R}^3)$, KLT $(\bar{c}\in\mathbb{R}^3,P\in O(3))$, `float16` scales $\Delta\in\mathbb{R}^{(L+1)\times C}$ and $\Delta_E$, `int8` SH bank $Q_E\in\mathbb{Z}^{M\times(D+1)^2\times3}$.
+- Coarse grid $Q_0\in\mathbb{Z}^{9\times9\times9\times C}$ ($C=4+M$: $s$, KLT color $y_{0..2}$, specular weights $\alpha_{1..M}$).
+- Octree bitmasks $B_0\in\{0,1\}^{8^3}$, $B_\ell\in\{0,1\}^{8K_{\ell-1}}$ ($\ell=1..L-1$, $K_\ell=\|B_\ell\|_1$).
+- Morton-ordered zigzag details $Q_{\ell+1}^{(k)}\in\mathbb{Z}^{K_\ell\times7}$ for active channels $k<C_\ell$.
+
+On import, set $G_0=\Delta_0\odot Q_0$ ($N_0=9$), $E=\Delta_E Q_E$, $I_0=\{i:B_0[i]=1\}$. For $\ell=0..L-1$: upsample $G_\ell$ to $G_{\ell+1}=\mathcal{P}(G_\ell)\in\mathbb{R}^{(2N_\ell-1)^3\times C}$ by separable trilinear midpoint averaging, scatter-add $\Delta_{\ell+1,k}Q_{\ell+1}^{(k)}$ at the 7 disjoint odd-parity vertices $2i+\delta_p$ ($\delta_p\in\{0,1\}^3\setminus\{0\}$) for $i\in I_\ell$, then keep children $2i+b$ with $B_{\ell+1}=1$ as $I_{\ell+1}$.
+
+For arbitrary $(x,\hat{d})$, let $u=R(x-c)\oslash h$, $g=\mathrm{clip}(\frac{u+1}{2}(N_L-1),0,N_L-1)$, and trilinearly interpolate $(s,y,\alpha)=G_L(g)$, overriding $s=-\|\max(|u|-1,0)\|_2-10^{-3}$ when $\|u\|_\infty>1$. With central-difference outward normal $n=\mathrm{norm}(-R^\top(\nabla_u s\oslash h))$, reflection $r=\hat{d}-2(\hat{d}\cdot n)n$, and real SH basis $\psi(r)\in\mathbb{R}^{(D+1)^2}$:
+$$c(x,\hat{d})=\mathrm{clip}\!\Big(\bar{c}+P^\top y(x)+\sum_{m=1}^{M}\alpha_m(x)\,\psi(r)^\top E_m,\;0,\;1\Big).$$
+
+**Initialization & Fit (~15 min, RTX 3060)**
+Carve a $129^3$ visual hull from 100 alpha masks; fit PCA OBB (+8% pad); initialize $s$ via signed distance transform and $c_0$ via multi-view surface median plus Jacobi off-surface diffusion. Fit one $129^3$ master (~4 min): coarse-to-fine NeuS-style SDF rendering (white-composited RGB MSE + silhouette + Eikonal + off-surface color Laplacian), then $s(u_*)=0$ ray-march implicit-differentiation polish. Fit surface KLT $P$, forward-wavelet transform, and per budget run surface-hit-weighted Lagrangian RD pruning (binary-searching $\lambda$ against exact `lzma`+`b85` bytes) + 300-step STE polish (~2 min/budget).
+
+**Scaling & 1000B Fallback**
+- 5kB: $L=2$ ($33^3$ $s/y_0$, $17^3$ $y_{1,2}$), $M=1,D=2$; 10kB: $L=3$ ($65^3$ $s/y_0$, $33^3$ $y_{1,2}$), $M=1,D=3$; 20kB: $L=4$ ($129^3$ $s/y_0$, $65^3$ $y_{1,2}/\alpha$), $M=2,D=3$; 30kB: $L=4$ (finer $\Delta$, selective $129^3$ $y_{1,2}$), $M=2,D=4$.
+- **1000B fallback**: ~330B decoder + ~670B `b85(zlib)` (535B raw) Rank-10 diffuse CP: delta-coded $A_x,A_y,A_z\in\mathbb{Z}^{10\times24}$, $W\in\mathbb{Z}^{10\times4}$, scales $\Delta_{\mathrm{cp}}\in\mathbb{R}^4$, via `einsum('rx,ry,rz,rc->xyzc',...)` + trilinear lookup.
+
+**Failure-Driven Edits**
+From held-out training views: missing thin parts $\to$ lower hull threshold + sign-change pruning floor; specular/interreflection error $\to$ add Fresnel $\beta(x)(1-|n\cdot\hat{d}|)^3$ or $17^3$ local degree-1 SH; texture/edge imbalance $\to$ retune $\Delta_{\ell,k}$ and chroma depth.
+
+**Disproof Test**
+On 10 held-out training views vs a matched-byte Fourier-MLP (5kB/20kB), disproved if (a) dense thin/stochastic geometry pushes active cells >25% of $N_L^3$, trailing 20kB PSNR by >2 dB or losing >4 dB to quantization, or (b) non-normal view effects leave >1.5 dB angular residual with <0.2 dB gain from $E_m$.

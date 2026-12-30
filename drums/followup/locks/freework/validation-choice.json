@@ -1,0 +1,18 @@
+{
+  "plan": "222a033c1652cfeb6972e684227e88070bb865a6265f81f72344a8b2d3c45762",
+  "val_scores": {
+    "Free10": "b5799086e4e19613b102f35e0262af9e300a6774b13526f88d612321746a2d5b"
+  },
+  "choices": [
+    {
+      "family": "*",
+      "cap_B": 10000,
+      "model": "Free10"
+    },
+    {
+      "family": "free",
+      "cap_B": 10000,
+      "model": "Free10"
+    }
+  ]
+}
