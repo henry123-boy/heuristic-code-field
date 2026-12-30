@@ -3,3 +3,4 @@ renderer.py -text
 blender/lego_*.py -text -diff
 chair/models/**/world.py -text
 skills/**/renderer.py -text
+drums/** -text

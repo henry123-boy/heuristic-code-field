@@ -1,50 +1,43 @@
 ---
 name: heuristic-field-search
-description: 面向 Heuristic Learning、Fields as Programs 与 NeRF 场景压缩，建立多预算率失真阶梯，比较 Blender 显式建模、神经场与可执行场程序，联合搜索数学算子和小型 MLP，支持盲提案、跨场景迁移、等预算反证和可执行的冻结、渲染、逐视角验收流程。适用于设计实验、复盘搜索、审查压缩与精度结论。
+description: Search for compact executable 3D fields from posed NeRF Synthetic images. Use for a new scene's byte versus PSNR ladder, independent agent proposals, representation transfer, or a review of field compression experiments.
 ---
 
 # Heuristic Field Search
 
-研究同一个问题时，让程序能选择自己的表示。用户要发现的是**哪些信息应该由规则生成，哪些值得逐项存储**。用可执行文件的实际字节与新视角误差检验这个选择。允许数学表达式、离散结构和连续权重共存。
+Given a scene and a compute budget, deliver runnable field programs, a fixed baseline at each byte ceiling and the best measured validation choices with their test results. If the user requests a plan or review, keep the work analytical.
 
-先看用户要复盘、设计还是实跑。只要求讨论时，交付协议、已有数据的阶梯、待验证假设与最小反例。实跑时沿用已授权的环境与算力预算。旧会话里的租机、发版、改共享仓库许可不自动续用。
+## Choose how to search
 
-## 先锁定能比较的量
+- **Automatic search.** Use the built-in policy to fit and compare reviewed implementations. A configured text agent can advise on proposals and training evidence. Record which suggestions affected actual runs. The available implementations bound this search.
+- **Open search.** When the user wants new representations, have coding agents turn selected proposals into tested implementations before admission. Follow [the discovery loop](references/discovery.md). A CLI reply alone cannot create a plugin. Keep the automatic baseline for comparison.
+- **Transfer or replay.** Freeze the prior operators and refit the permitted parameters on the new scene before testing structural changes. For existing programs use [the evaluation harness](references/harness.md) directly.
 
-1. 写清拟合时能看到什么、查询时仍需什么、输出的物理意义和最终观测。教师点查询、训练图重建、查询时依赖参考图的条件场各建一张表。对条件场另报输入张数、姿态和选图策略。只量函数字节时也列出外部依赖。
-2. 固定场景、训练数据、相机、背景、分辨率、评分域与聚合方式。训练内选择快照，验证集选架构，冻结文件和评测器哈希后再做测试。已有测试集被反复看过就标记历史复评。代理小图和抽样射线单独存放。
-3. 对齐三个基线。Blender 侧给显式几何、材质和可执行建模脚本；NeRF 侧区分原论文、实际权重回放、同预算量化或剪枝网络；程序侧给可执行解码、查询和全部场景参数。逐列拆出参数、解码、渲染、相机与共享依赖。缺失的同口径结果明确留空，列复现办法。
-4. 先让基线过检查。固定若干相机射线或坐标，对照参考输出，检查方向、步长、裁剪、透明度与白底。区分非负密度积分和零等值面。记录人工先验、初始化、离线教师和工具链。数值口径不同，只并列展示。
+## Run an automatic study
 
-## 搜算子前先建两条阶梯
+Install the dependencies in requirements.txt and the CUDA build of PyTorch 2.5.1. Use an authorized Linux machine with Python 3.11, a CUDA 12 GPU, the fitting dependencies and Blender's Python package. The skill has no rental or credential management. Keep the compute deadline separate from any machine lease.
 
-- **控制阶梯**。固定表示族、配方、数据及算力规则，只按事先规定的容量分配随预算伸缩。保留所有实测点，包括退步。新方法先在一个低档、一个高档和怀疑出现拐点的中档试验，再加密。
-- **预算前沿**。对每个上限 B，保留所有合规候选中验证分最好的文件。小文件可跨档，下一轮从历史候选和新候选的并集重算。上限与实占字节分列。补充反向查询，如达到 28 dB 的最小已测文件。
-- 每轮记录全图、前景、差视角、逐图胜负、实际增量字节和每 kB 增益。收益趋平时先拆账，再决定换核、加容量或改编码。重复入选不计算斜率。混合架构前沿不外推为普适定律。需要画曲线、复核单文件和算局部斜率时用 [数据协议](references/ladder.md) 与 [ladder.py](scripts/ladder.py)。
+1. Locate the original scene directory with `transforms_train.json`, `train/r_0.png` and corresponding validation and test splits, or a staging directory of separate split ZIPs. The supported surface protocol uses 800 × 800 RGBA images, camera-to-world poses and horizontal field of view from the JSON. Check compatibility before fitting. Treat a different observation or rendering protocol as a separate study.
+2. Set a new work directory, scene ID, ascending decimal byte caps, worker count and time limit. Mark previously inspected benchmarks as `replay`. Use `fresh` only for genuinely unused holdouts. Keep raw evaluation data outside the training workspace. A directory layout alone cannot isolate untrusted code.
+3. From the repository root, adapt this example to the requested scene and authorized budget. With a standalone skill, use the path to its own `scripts/search.py`.
 
-## 用户希望跳出既有表示时
+```sh
+python skills/heuristic-field-search/scripts/search.py runs/drums \
+  --data /path/to/nerf_synthetic/drums --scene drums --history fresh \
+  --caps 1000 5000 10000 20000 30000 --workers 2 --hours 6
+```
 
-把**改进当前解**和**发现新表示**分成两条并行假设。先固定观测、成本和输出接口。向至少一条探索路线隐藏物体名、旧程序、论文名和算子菜单，只给训练内可计算的统计与未解释的误差。允许它重写中间状态、变量、共享方式和展开规则。先收独立提案，再读历史做去重。给候选按实际行为留位置，训练证据决定谁值得继续。保留原配方等预算续训，验证和测试不奖励陌生感。
+The default uses the built-in policy. Add `--agent-command agy` for a configured text agent. Read [the agent bridge](references/roles/bridge.md) before sending prompts. For blind proposals share only the anonymous task. Keep the scene name, prior solutions, algorithm suggestions and held-out observations out of the prompt and accessible context. If that separation fails, label the proposal informed.
 
-具体使用 [开放表示搜索](references/discovery.md) 中的盲提案、行为对照和反证流程。跨场景迁移先锁定原算子库并重拟合数值，再开放结构变化。标清哪些算子由人提供，哪些组合由搜索得到，哪些是智能体自主提出的。一次胜出只能支持当前对照下的结果。
+## Check the handoff between stages
 
-## 运行与复核
+- During fitting, use only training observations. Compare actual exported files on the same training views. Measure byte cost after decoding logic, transforms and all scene-specific parameters are embedded in `world.py`. Exclude only shared libraries, offline fitting, the common renderer and camera inputs. Check that query results survive export.
+- Before opening validation, require a distinct control and search file per cap. Freeze the files and the evaluation protocol. If a cap fails, report the missing result and the cause. Preserve every locked study.
+- Choose the frontier on validation. Each cap admits smaller files, with ties broken by fewer bytes then name. Lock the choices and all controls before opening test. Reserve time for full rendering. Never tune with test feedback.
+- Verify the finished release with `python WORK/bundle/verify.py`, replacing `WORK` with the study path. Follow the bundle README to replay a preview. The verifier checks recorded data. Independent pixel verification requires rerendering.
 
-用户希望别人能复跑时，先给最短的已拟合程序回放，再给接入新表示、重新训练和全量评分的独立入口。把已经交付的场文件、训练配方和新假设分别归档。发布前排除密钥、私有记录、未经授权的数据和机器配置。
+## Report the evidence
 
-NeRF Synthetic 原生等值面任务可用 [实验脚手架](references/harness.md) 和 [harness.py](scripts/harness.py) 生成一套独立运行的评测目录。候选只承诺共同的场接口，各自选择表示和训练器。先登记协议和上限，在仅含训练数据的环境记录点误差与渲染排名反转。冻结完整参赛表后接入验证数据，验证决定各表示族及混合前沿，再锁定测试。严禁用新工具改动已经冻结的实验。
+Return the bundle path, paired results, actual bytes, validation-selected frontier, test scores and per-view records. Distinguish a smaller file reused at a larger cap from an independently fitted entry. Report failures, time spent, agent involvement and any manual edits. State which checks actually ran. Describe the best observed programs within this search budget. A ladder from one scene cannot establish a universal scaling law.
 
-至少分开检查小档和大档。点分类领先而渲染落后时保留两个方向，先定位轮廓带和内部颜色误差。预算排序发生反转时，按档位报告，保留相同上限下的实际余量和逐视角胜负。
-
-## 用证据分配下一轮
-
-1. 在训练或开发样本上同时定位误差和成本。分开轮廓、遮挡、可见表面内部、方向相关误差与编码损失。问一句，完美消除这个模块的成本，能省多少字节？有多少误差仍然存在？
-2. 从不同机制提出可证伪方案。结构侧寻找让信号连续、低秩、可重复的坐标与算子。连续侧先做线性读出，再试小型残差 MLP。让表示、读出、量化和位分配一起竞争。保留一个仅多训或只加参数的对照。
-3. 按用户授权分工。多代理时由分析者给同一份事实，提案人独立发散，评审先定判据，执行者隔离分支，复核者读冻结产物。每轮带回实测、失败原因和下一项能区分解释的实验。单人也可按角色顺序执行。见 [多代理提案与数学搜索](references/search.md)。
-4. 候选依次通过小样本筛选、完整拟合、实际导出、解码一致性和原生分辨率验证。超预算先记为超限，压缩后重新评测。渲染器变化时给共同基线复跑或另立协议。
-5. 对看好的算子做**冻结参数开关、同总预算重训、跨档复验**。分别回答当前模型是否依赖它、它是否值得占字节、结论是否依赖预算。想单独归因时再固定宽度、步数、初始化和随机种子。保留反例。
-6. 到达目标、预算用尽、用户暂停或可区分假设已耗尽时收束。交付三类基线、双阶梯、可执行赢家、逐例证据、未解问题和下一轮最小实验。只报告确实做过的动作。
-
-要复盘这套方法的来源、Lego 各代分数与争议，读 [研究会话复盘](references/lego.md)。其中的字节档、程序结构和经验阈值只用于该案例。
-
-独立提案收齐后，评审可查阅 [CP 与三平面的实测案例](references/examples.md)，区分历史对照、已测机制和待验证假设。不要把案例发给盲提案人。
+For deeper analysis consult [ladder statistics](references/ladder.md). Keep [earlier search methods](references/search.md), [worked examples](references/examples.md) and [the historical study](references/lego.md) available to informed reviewers **after** independent proposals are recorded.

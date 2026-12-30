@@ -25,6 +25,7 @@ def main():
         if f.name=="evaluate.py":
             code=code.replace("__SCENE__",a.scene).replace('COUNT = {"train": 100, "val": 100, "test": 200}',"COUNT = "+repr(counts))
         (a.root/f.name).write_text(code)
+    shutil.copytree(src.parent/"search",a.root/"search",ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     shutil.copyfile(here/"ladder.py",a.root/"ladder.py")
     contract=dict(scene=a.scene,history=a.history,counts=counts,caps=a.caps,format="surface800-v1",
                   scope="NumPy world.py including decoder and embedded parameters. External renderer, cameras and offline fitting excluded.",

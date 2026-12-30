@@ -2,6 +2,10 @@
 
 Each `world.py` stores a 3D scene as a short NumPy program. It returns a surface value and RGB at a point. The same Blender renderer makes images from every field.
 
+## Fit a new scene
+
+The [search kit](skills/) takes posed NeRF Synthetic images, fits compact fields, runs a second round from training errors and exports a byte versus PSNR ladder. The [agent skill](skills/heuristic-field-search/SKILL.md) includes a blind proposal protocol and a way to add new algorithms. Training needs CUDA. Replaying a published field only needs a CPU.
+
 ## Run a preview
 
 Use Python 3.11 on Linux. Both previews use a bundled camera and need no dataset, training or checkpoint.

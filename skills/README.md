@@ -1,6 +1,38 @@
-# Search and evaluate a field
+# From a new scene to a measured ladder
 
-The [skill](heuristic-field-search/SKILL.md) is a research protocol in Chinese. The Python harness runs independently of an agent. It creates a study, checks exported programs, renders images, records per-view scores and enforces the order of validation and test. It does not rent hardware, prompt a model or train candidates. Use the [Chair training entry point](../chair/refit.py) or supply your own fitter.
+Use [the skill](heuristic-field-search/SKILL.md) with a coding agent or run the Python controller directly. Each budget gets a fixed control, a search winner and a choice made on validation. A choice can reuse a smaller program. The final report includes every test view.
+
+## Fit a scene
+
+Start from the repository root on Linux with Python 3.11 and a CUDA 12 GPU. The Drums study used an RTX 3060 with 12 GB VRAM. Use a separate environment. See the [Blender system packages](../README.md#run-a-preview) for headless machines.
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu124
+python -m pip install -r skills/heuristic-field-search/requirements.txt
+python -c 'import torch, bpy, cupy, PIL; assert torch.cuda.is_available()'
+```
+
+Set `DATA` to the root of a standard NeRF Synthetic scene. Use centered scenes inside the fitting cube [−1.5, 1.5]³, 800 × 800 RGBA PNGs, posed cameras and a horizontal field of view. Expected files include `transforms_train.json`, `train/r_0.png` and their val and test counterparts. The default counts are 100/100/200. Custom counts use `--counts TRAIN VAL TEST`. A different dataset may need a new adapter.
+
+```sh
+DATA=/path/to/nerf_synthetic/drums
+python skills/heuristic-field-search/scripts/search.py runs/demo \
+  --data "$DATA" --scene drums --history replay \
+  --caps 1000 5000 10000 20000 30000 --workers 2 --hours 6
+python runs/demo/bundle/verify.py
+```
+
+Use `--history fresh` only for genuinely unused holdouts. For a shorter first run try `--caps 1000` in a new work directory. Caps are decimal bytes of the entire UTF-8 field file including decoding and fitted data. Library code, the fixed renderer, camera inputs and offline fitting are shared. Keep the dataset and work directories separate.
+
+The default controller needs no agent service. It fits and serializes candidates, ranks training renders, adapts a refit per cap, freezes paired entrants, selects a frontier on validation and scores the frozen entries on test. It uses the algorithms shipped with the kit. Add `--agent-command agy` for four text proposals, a judge and a training-only reviewer. A bounded review can change which refits actually run. **New code requires a coding agent and review.** See [extending the search](heuristic-field-search/references/plugins.md) and the [agent bridge](heuristic-field-search/references/roles/bridge.md).
+
+Read `runs/demo/progress.jsonl`, `decision.json`, `champions.json` and finally `bundle/README.md`. Resume by repeating the command with the same settings. The clock starts on the first invocation and includes pauses. Increase `--hours` only when additional compute is available. Machine provisioning, billing and shutdown are external. Training is stochastic and may give different results on another system.
+
+## Reuse the evaluator alone
+
+The lower-level `harness.py` command below prepares an empty study for existing field files. It can replay earlier work without fitting.
 
 ## Try the checks without a dataset
 
