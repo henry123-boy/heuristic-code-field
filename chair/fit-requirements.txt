@@ -1,0 +1,3 @@
+-r ../requirements.txt
+cupy-cuda12x==13.4.1
+fastrlock==0.8.3

@@ -1,0 +1,50 @@
+{
+  "A5": {
+    "family": "A",
+    "cap_B": 5000
+  },
+  "B5": {
+    "family": "B",
+    "cap_B": 5000
+  },
+  "C5": {
+    "family": "C",
+    "cap_B": 5000
+  },
+  "D5": {
+    "family": "D",
+    "cap_B": 5000
+  },
+  "A10": {
+    "family": "A",
+    "cap_B": 10000
+  },
+  "B10": {
+    "family": "B",
+    "cap_B": 10000
+  },
+  "C10": {
+    "family": "C",
+    "cap_B": 10000
+  },
+  "D10": {
+    "family": "D",
+    "cap_B": 10000
+  },
+  "A30": {
+    "family": "A",
+    "cap_B": 30000
+  },
+  "B30": {
+    "family": "B",
+    "cap_B": 30000
+  },
+  "C30": {
+    "family": "C",
+    "cap_B": 30000
+  },
+  "D30": {
+    "family": "D",
+    "cap_B": 30000
+  }
+}

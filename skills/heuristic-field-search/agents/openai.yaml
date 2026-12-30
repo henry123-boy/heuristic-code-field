@@ -1,0 +1,4 @@
+interface:
+  display_name: "Heuristic Field Search"
+  short_description: "从盲提案到可运行场程序，按字节预算冻结、渲染与逐视角复核"
+  default_prompt: "用 $heuristic-field-search 规划这个场的盲提案和可复现评测，比较不同预算下的表示与渲染质量。"

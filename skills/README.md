@@ -1,0 +1,67 @@
+# Search and evaluate a field
+
+The [skill](heuristic-field-search/SKILL.md) is a research protocol in Chinese. The Python harness runs independently of an agent. It creates a study, checks exported programs, renders images, records per-view scores and enforces the order of validation and test. It does not rent hardware, prompt a model or train candidates. Use the [Chair training entry point](../chair/refit.py) or supply your own fitter.
+
+## Try the checks without a dataset
+
+Start at the repository root on Linux or macOS with Python 3.11. These commands need only the standard library. Use a new directory for each study.
+
+```sh
+python chair/check_harness.py
+python skills/heuristic-field-search/scripts/harness.py runs/replay \
+  --scene chair --caps 5000 10000 30000 --history replay
+cp -R chair/models/. runs/replay/models/
+cp chair/entrants.json runs/replay/
+cd runs/replay
+python run.py check entrants.json --strict
+python run.py freeze entrants.json --strict
+python run.py verify
+```
+
+This registers the [12 released fields](../chair/models). Strict mode requires a distinct file for every family and budget. In exploratory runs omit `--strict` to allow missing cells with warnings. The frontier always admits any smaller program. The lock covers the contract, evaluator, renderer and exact field files. Static inspection checks declared signatures and imports. Only run reviewed code in an isolated environment. The checks cannot sandbox Python or prove which data a fitter used.
+
+## Reproduce the held-out evaluation
+
+Keep the same shell in `runs/replay`. Install the [render dependencies](../requirements.txt) in the active environment first. Set `DATA` to an absolute path on a machine with the original NeRF Synthetic Chair dataset. Copy each split only when its stage opens. A full run renders 3,600 images. The [quick preview](../README.md) takes one camera.
+
+```sh
+DATA=/path/to/nerf_synthetic/chair
+mkdir -p data/val
+cp "$DATA/transforms_val.json" data/val/
+cp -R "$DATA/val" data/val/
+python run.py val
+python run.py report
+python run.py lock
+
+mkdir -p data/test
+cp "$DATA/transforms_test.json" data/test/
+cp -R "$DATA/test" data/test/
+python run.py test
+python run.py pair test B5 D5
+python run.py report --test
+```
+
+Read `val.csv`, `test.csv` and `frontier.csv`. Validation selects the best eligible program per family and across families. Ties favor smaller files, then names. Test scores are attached to the locked choices. Every registered control still runs. The harness checks the dataset hashes and probes 512 queries for agreement between scalar and batch APIs. To split work, use commands such as `python run.py val C5 D5` and complete all other names before locking. A completed run can be verified again. Use `--history replay` for a previously inspected benchmark.
+
+## Try a different representation
+
+Create another study. Give each entrant a directory under `models/` and add its family and decimal byte ceiling to [entrants.json](../chair/entrants.json). A program may import NumPy and must contain all learned data, special operators and decoding logic. The shared renderer expects these definitions.
+
+| Function | Contract |
+|---|---|
+| `N`, `grid()` | Three interval counts and a scalar array of shape `N + 1`. The zero set is the surface, positive inside. |
+| `pos(v)` | Floating grid indices of shape (n, 3) to world positions. |
+| `values(v)` | Return scalar (n,), base RGB (n, 3) and directional features (n, k). |
+| `color(C,D,d)` | Return RGB in [0,1] using the unit camera-to-origin direction. |
+| `P(x,y,z,a,b)` | World position, azimuth and polar angle in radians to scalar, R, G, B. |
+
+Before freezing, put only `transforms_train.json` and `train/` under `data/train/`. Compare programs on the same training views. For example, run `python run.py preview C5 --ids 0,13` for C5 and repeat for every entrant. Then run `python run.py screen entrants.json --ids 0,13`. Optional `point_error` and `probe_id` fields let the screen flag reversals between a shared point probe and rendered quality.
+
+## How the agents worked
+
+1. Give independent proposers only the input domain, observations, train statistics, cost and target interface. Ask for the stored state, a decoding equation, a failure prediction and an intervention. Keep one informed group to improve the strongest baseline.
+2. Have a judge identify equivalent rewrites, hidden side information and unstable formulas. Request a counterexample that would disqualify each hypothesis.
+3. Implement plausible candidates and fit continuous parameters on training data. Serialize early. Compare quantized programs on common views and record the bytes used. Keep examples where point predictions and image quality disagree.
+4. Review the most informative failures. Test what happens when a proposed dependency is removed. Allocate a matched byte budget to the simpler alternative. Repeat on training data, then freeze entrants and run the evaluation above.
+
+See the [proposal guide](heuristic-field-search/references/discovery.md), [worked CP and tri-plane examples](heuristic-field-search/references/examples.md) and [protocol](heuristic-field-search/references/harness.md). The released harness packages the original experiment's evaluator and adds stricter bookkeeping. It can replay the models without access to the agents or their conversations.

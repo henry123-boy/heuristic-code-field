@@ -1,6 +1,41 @@
 # Heuristic Code Field
 
-How much of a 3D scene fits in a Python file? On NeRF Synthetic **Lego**, a **29,879-byte** field reaches **30.035 dB** on 100 validation views at 800 × 800.
+Each `world.py` stores a 3D scene as a short NumPy program. It returns a surface value and RGB at a point. The same Blender renderer makes images from every field.
+
+## Run a preview
+
+Use Python 3.11 on Linux. Both previews use a bundled camera and need no dataset, training or checkpoint.
+
+```sh
+git clone https://github.com/henry123-boy/heuristic-code-field.git
+cd heuristic-code-field
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python render.py D5
+```
+
+Open `out/D5/13.png`. For Lego run `python render.py 10kB`. For a point query with just NumPy run `python chair/query.py D5 0 0 0 0 1.57`.
+
+On a minimal Debian or Ubuntu image, Blender may need system libraries. If `import bpy` reports a missing shared library, install the runtimes and retry.
+
+```sh
+sudo apt-get install libgl1 libx11-6 libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libgomp1 libxext6 libsm6 libice6
+```
+
+## Chair · can we replace CP?
+
+[Four representations, three budgets](chair/) · [Per-view scores](chair/per-view.csv) · [Agent skill and evaluation harness](skills/)
+
+| CP · 4,965 B | Oriented kernels · 4,734 B | Hinge · 9,610 B | Hinge · 24,121 B |
+|:---:|:---:|:---:|:---:|
+| ![B5](previews/chair-B5.png) | ![D5](previews/chair-D5.png) | ![C10](previews/chair-C10.png) | ![C30](previews/chair-C30.png) |
+
+All previews use validation camera 13. At 5 kB, oriented kernels saved 231 bytes and improved mean **test** PSNR by 0.035 dB over the adapted CP baseline. CP led at 10 and 30 kB. The [Chair study](chair/) includes the exact 12 programs, new C/D fitting recipes, limitations and commands to check 3,600 measurements.
+
+## Lego · how much fits in a Python file?
+
+On NeRF Synthetic **Lego**, a **29,879-byte** field reaches **30.035 dB** on 100 validation views at 800 × 800.
 
 | 496 B | 9,926 B | 29,879 B |
 |:---:|:---:|:---:|
@@ -8,22 +43,13 @@ How much of a 3D scene fits in a Python file? On NeRF Synthetic **Lego**, a **29
 
 All three renders use validation camera 13. The 496 B field keeps the silhouette. Look at the track links and the holes in the lifting arms as the budget grows.
 
-## Render
-
-Use Python 3.11 in a fresh environment. The preview needs no dataset or checkpoint.
-
-```sh
-python -m pip install -r requirements.txt
-python render.py 10kB
-```
-
-Open `out/10kB/13.png`. Replace `10kB` with any folder name under [fields](fields). To score all 100 views, point the script at the [NeRF Synthetic](https://www.matthewtancik.com/nerf) Lego directory containing `transforms_val.json` and `val/`.
+Run `python render.py 10kB` and open `out/10kB/13.png`. Replace `10kB` with any folder name under [fields](fields). To score all 100 views, point the script at the [NeRF Synthetic](https://www.matthewtancik.com/nerf) Lego directory containing `transforms_val.json` and `val/`.
 
 ```sh
 python render.py 30kB --val /path/to/nerf_synthetic/lego
 ```
 
-## Rate–distortion ladder
+### Lego validation ladder
 
 | Budget | Bytes | CP terms | PSNR (dB) | Foreground (dB) |
 |---|---:|---:|---:|---:|
@@ -39,7 +65,7 @@ python render.py 30kB --val /path/to/nerf_synthetic/lego
 
 Each link opens the exact `world.py` used for that row. Bytes include the decoder and all scene parameters. Camera poses, libraries and the shared [renderer](renderer.py) are excluded. One kB is 1,000 bytes.
 
-## How it works
+### How the Lego fields work
 
 We searched over curve representations, quantization and decoding rules, then fitted the coefficients to posed images. Each term in the CP tensor decomposition multiplies three one-dimensional functions, one per spatial axis. Geometry and color share these products. The smallest field uses 19 mirrored, separable logistic windows and static RGB. Larger fields decode quantized curves and use a small nonlinear network to predict vertex color and directional coefficients.
 
@@ -52,7 +78,7 @@ s, r, g, b = P(0., 0., .2, .6, .2)
 
 The last two arguments are azimuth and polar angle in radians. The 496 B field ignores both. The surface is at `s = 0`, with positive values inside. The renderer extracts it with Surface Nets and uses Blender Cycles at 8 samples per pixel.
 
-## Evaluation
+### Lego evaluation
 
 We used the same 100 training views throughout. We selected the best measured candidate per budget using the 100 validation views. Scores are the mean of [per-view RGB PSNR](psnr.csv) on white, with foreground restricted to reference alpha above 0.5. The 200 test images were excluded from this comparison.
 
