@@ -1,0 +1,21 @@
+**Wavelet-Compressed Vector-Matrix Field with Reflective Micro-MLP (WVM-Ref)**
+
+**Equation.** Map arbitrary $\mathbf{x}\in\mathbb{R}^3$ into the PCA bounding box: $\mathbf{u}=\mathbf{A}(\mathbf{x}-\mathbf{c})$, $\tilde{\mathbf{u}}=\mathrm{clip}(\mathbf{u},-1,1)$. For axis $m\in\{1,2,3\}$, reconstruct planes $M_m\in\mathbb{R}^{R\times G\times G}$ and vectors $v_m\in\mathbb{R}^{R\times G}$ ($G=G_0 2^J$, $R=R_g+R_c$) from `zlib`+`base85` quantized CDF-5/3 biorthogonal wavelet coefficients via $J$ separable inverse lifting steps: $e=l-\frac{1}{4}(h_{\text{prev}}+h)$, $o=h+\frac{1}{2}(e+e_{\text{next}})$ (replicated edges; two vanishing moments sparsify linear SDF ramps). Bilinearly/linearly sample VM features $\mathbf{f}(\tilde{\mathbf{u}})=[M_m(\tilde{\mathbf{u}}_{\setminus m})\odot v_m(\tilde{u}_m)]_{m=1}^3\in\mathbb{R}^{3R}$, split into geometry $\mathbf{f}_g$ ($3R_g$) and color $\mathbf{f}_c$ ($3R_c$). Signed field (positive inside, strictly negative outside):
+$$s(\mathbf{x})=\mathbf{w}_s^\top\mathbf{f}_g+b_s+g_\theta(\mathbf{f}_g)-\|\max(|\mathbf{u}|-1,0)\|_2.$$
+Outward normal $\mathbf{n}=-\mathbf{g}/(\|\mathbf{g}\|_2+10^{-8})$ uses scale-invariant tetrahedral differences $\mathbf{g}=\mathbf{A}^\top\sum_{i=1}^4\mathbf{e}_i s(\mathbf{x}+\epsilon\mathbf{A}^{-1}\mathbf{e}_i)$ ($\mathbf{e}_i\in\{(1,-1,-1),(-1,-1,1),(-1,1,-1),(1,1,1)\}$, $\epsilon=10^{-3}$). With unit direction $\hat{\mathbf{d}}$ and reflection $\mathbf{r}=\hat{\mathbf{d}}-2(\hat{\mathbf{d}}\cdot\mathbf{n})\mathbf{n}$, SiLU MLP $\phi_c(\mathbf{f}_c)$ outputs diffuse $\mathbf{a}\in\mathbb{R}^3$, specular $\mathbf{k}_s\in\mathbb{R}^3$, roughness $\rho=\mathrm{softplus}(\tilde{\rho})$, and bottleneck $\mathbf{h}\in\mathbb{R}^{d_h}$. Encoding $\gamma(\mathbf{r},\rho)=[e^{-\rho 4^k}\cos(2^k\mathbf{r}),e^{-\rho 4^k}\sin(2^k\mathbf{r})]_{k=0}^{K-1}$ feeds shared SiLU environment MLP $E_\psi$:
+$$c(\mathbf{x},\mathbf{d})=\sigma\!\big(\mathbf{a}+\mathbf{k}_s\odot E_\psi(\gamma(\mathbf{r},\rho),\mathbf{n}\cdot\hat{\mathbf{d}},\mathbf{h})\big).$$
+
+**Initialization and Fit (~35 min on one RTX 3060).**
+1. *Teacher (~8 min):* Carve a $256^3$ visual hull from the 100 alphas ($\alpha>0.5$), fit PCA OBB $(\mathbf{A},\mathbf{c})$ (5% pad) and Euclidean SDF $s_{\text{VH}}$. Initialize one hash-grid VolSDF teacher $(s^*,c^*)$ to $s_{\text{VH}}$; train on 100 views with white-composited RGB MSE ($C_{\text{fg}}+(1-\alpha)\mathbf{1}$), BCE alpha, and Eikonal loss.
+2. *Per budget (~5 min each):* Initialize geometry VM via sequential 3-mode truncated SVD of $s^*$ ($g_\theta$ zero-initialized); distill $(s^*,c^*)$ near $s^*=0$; refine on 100 views via narrow-band annealed VolSDF white-composited MSE, alpha, Eikonal, and wavelet $\ell_1$ sparsity (zeroing off-surface color subbands) with dead-zone STE quantization (learned subband steps $\Delta_b$, float16 header, int8 payload). Bisect dead-zone threshold $\tau$ until UTF-8 `.py` bytes $\le B$, then run 30s fixed-support QAT.
+
+**Byte Scaling and 1000B Fallback.**
+Full NumPy code (~780 B; 2-layer SiLU MLPs of width $H$; $H_g=0\Rightarrow g_\theta\equiv 0$) scales via $(G,J,R_g,R_c,H_g,H_c,K,H_e,d_h)$:
+5000B $(32,2,4,4,0,16,2,12,0)$; 10000B $(48,3,6,6,16,24,3,16,0)$; 20000B $(64,3,8,10,16,32,3,20,4)$; 30000B $(96,4,8,12,24,32,4,24,4)$.
+*1000B fallback:* Set $J=H_g=H_c=H_e=0$ (drops IDWT, normals, reflection, MLPs; ~370 B code). Shared $G=12,R=2$ 4-bit row-delta VM planes directly yield $s$ and diffuse $c=\sigma(\mathbf{W}_c\mathbf{f}+\mathbf{b}_c)$.
+
+**Agent Adaptation (internal 90/10 train split).**
+Silhouette errors $\to$ shift $R_c\to R_g$, raise $H_g$ or alpha weight. Axis ghosting $\to$ swap 1–2 axes for dodecahedral projections or append $\prod_m(M_m\odot v_m)$. Blurry albedo $\to$ shift $R_g\to R_c$, raise $G$. Glossy errors $\to$ increase Eikonal weight, raise $K,H_e$, or add a $(\mathbf{f}_c,\hat{\mathbf{d}})$ residual.
+
+**Falsification Test.**
+On the internal 90/10 split, WVM-Ref is disproved if: (1) unquantized 30000B config trails teacher $(s^*,c^*)$ by $>2.5$ dB (VM rank bottleneck); (2) at 5000B and 20000B it fails to beat an equal-byte quantized Fourier/SIREN MLP by $>0.5$ dB; or (3) replacing $\gamma(\mathbf{r},\rho)$ with raw $\hat{\mathbf{d}}$ matches or beats glossy PSNR (normals too noisy for reflection).

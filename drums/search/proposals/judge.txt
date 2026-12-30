@@ -1,0 +1,26 @@
+**Comparison & Audit**
+Proposals 1–4 share one core design: OBB-normalized 3-axis Vector-Matrix (VM) planes/vectors, 2D multi-scale coding, dead-zone quantization, `zlib`/`lzma`+`base85`, micro-MLP inside-positive SDF and reflection RGB, plus a 1000B fallback.
+
+**Feasibility:** All fit 5000–30000B. At 1000B, P2 (VM+delta/interp code), P3 (857 params), and P4 (750 params) likely overflow; P1’s 490-param SIREN fits.
+**Query simplicity:** P1 is simplest (bilinear pyramid, predicted normals); P4’s 3-line lifting is clean; P3 couples SDF/color in one trunk; P2 is heaviest (CDF-5/3, three 2-layer MLPs, roughness-Fourier reflection).
+**Unseen-view quality (hypotheses):** P4/P2 should compress smooth fields best via vanishing-moment wavelets; P3’s Haar risks staircasing; P3/P4’s surface refinement should beat P1/P2’s volumetric training under mesh rendering.
+**Cost:** Grid extraction dominates rendering: P1/P2/P4 skip color on grids; P3 runs color everywhere; P4’s Fourier SDF adds cost. At vertices, P1 skips 4× finite-difference (FD) calls; P2 is slowest. Claimed 25–35 min RTX 3060 fits omit retries.
+**Unsupported assumptions & bugs:** P3’s FD normal omits `diag(e)⁻¹`, skewing non-cubic OBB normals. P2–P4’s `α>0.5` hull clips thin parts. P2’s 3-mode SVD mismatches VM factors and wastes off-surface rank. P4 needs an external differentiable rasterizer and unavailable synthetic test scenes. PCA axes destabilize on isotropic shapes.
+**Hidden storage:** P1 counts a 9-float OBB without rotation-decode code (affine needs 12 floats, 48B). All underestimate API/interp/unpack code (~850–1400B vs 650–950B claimed), scale headers, compressor framing, and 25% `base85` inflation.
+
+**Selected Algorithm: Modified P4 (LW-VM)**
+Adopt **P4** plus **P1**’s `α>0.02` hull, `fg[0]` skip, Fourier-free SDF, `zlib`/`lzma` choice, and 1000B SIREN; **P2**’s OBB-invariant FD normal; **P3**’s bisected-root refinement (no rasterizer).
+
+**Stores:** Standalone NumPy source (~850B code, 5000–30000B; ~410B, 1000B) with `base85` of smaller(`zlib`,`lzma`): `fp32` OBB `(A,μ)` (12 floats; `fp16` at 1000B), `fp16` group scales, coarse-to-fine `int8` linear-lifting details for `Mg,Mc` (`3×Rg/c×G×G`, `G=2^L+1`) and `vg,vc` (`3×Rg/c×G`), `int8` 1-hidden-layer SiLU MLPs `Φg,Φc`, and diffuse skip `(Wd,bc)`.
+**Computes:** Import runs P4’s 3-line inverse lifting. Chunked `s(x)` (geometry-only): `u=(x-μ)Aᵀ`, `ū=clip(u,-1,1)`, bilinear/linear `fg=Σ_a Mg[a](ū_\a)⊙vg[a](ū_a)`, `s_in=fg[0]+Φg([fg,ū])`, `s=s_in-||u-ū||₂`. `c(x,d)` computes `fc` identically, `d̂=d/(||d||₂+1e-8)`, outward normal `n=-norm(AᵀΣ_i e_i s_in(ū+εe_i))` (tetrahedral `e_i`, `ε=1e-3`), `r=d̂-2(d̂·n)n`, and `c=clip(1.02σ(bc+Wd·fc+Φc([fc,n,d̂,r,n·d̂]))-0.01,0,1)`. At 1000B, diffuse SIREN `3→16→16→4` (404 params) maps `ū` to `(s_in,c_logit)` using the same penalty and stretched sigmoid.
+**Fit & export:** Hold 10 farthest-point training views for pilots; refit finals on all 100. Carve `256³` hull (`α>0.02`) for 5%-padded OBB and `s_VH`. Using `(G,Rg,Rc,Hg,Hc)`, fit FP32 master `(129,6,14,32,40)` via NeuS warmup (white-composited MSE, mask BCE, Eikonal, boundary `s_in≤-0.05`) then bisected-root surface refinement. Distill 5000B `(33,2,4,12,16)`, 10000B `(65,3,6,16,20)`, 20000B `(65,4,8,24,28)`, 30000B `(129,4,12,24,32)`, and 1000B SIREN; forward-lift, run dead-zone STE QAT + detail L1, bisect `τ` for UTF-8 bytes `≤B`, then 30s nonzero QAT.
+**Overflow:** Toggle `zlib`/`lzma`, raise finest-band `τ`, coarsen `Δ` (color first, MLPs 8-bit), then halve `G-1` or trim `Rc,Hc` 25% (1000B: width 14/12, 4-bit).
+**Control:** Byte-matched 2-hidden-layer quantized SIREN (same OBB/losses/budget; widths `16,58,88,130,162`, linear-`d̂` head at `≥5000B`), no grids/wavelets.
+
+**Schedule (360m cap; clean run ~120m)**
+Pilots 75m (OBB, 90/10 split, teacher, LW-VM vs control at 1000/10000/30000B); Recovery 105m (conditional fixes, re-test); Final measurement 120m (100-view refits, 5 ceilings, overflow polish); Verification 60m (reserved: byte limits, standalone import, arbitrary-query/grid-render checks, NaN/bounds, timing).
+
+**Predicted Failure, Test & Rule**
+*Hypothesis:* Axis-aligned VM ghosting (diagonal/hollow shapes) or noisy FD normals (glossy views) will degrade mesh-rendered PSNR.
+*Paired test (training-only, no held-out labels):* On the 10-view split via the fixed renderer (10000B, 30000B), compare LW-VM, SIREN control, and a raw-`d̂` (no-`r`) ablation.
+*Rule:* **Continue** if LW-VM beats SIREN by `≥0.5` dB at both ceilings with mesh-vs-raymarch gap `≤1.0` dB. **Change** once in recovery: drop `r` (or predict `n`, P1) if raw `d̂` matches/beats `r`; concat axes and shift `Rc→Rg` on ghosting; double surface-root/Eikonal steps if mesh gap `>1.0` dB. **Reject** and ship SIREN if post-recovery gain stays `<0.3` dB at either ceiling.

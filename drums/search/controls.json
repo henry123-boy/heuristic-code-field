@@ -1,0 +1,32 @@
+{
+  "B1000": {
+    "cap_B": 1000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B5000": {
+    "cap_B": 5000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B10000": {
+    "cap_B": 10000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B20000": {
+    "cap_B": 20000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B30000": {
+    "cap_B": 30000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  }
+}

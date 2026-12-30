@@ -1,0 +1,64 @@
+{
+  "contract": "0da507c7632c17241dc8b2c1143bd4763f2500b1a8b9732f17f3781664b6f75e",
+  "strict": true,
+  "models": {
+    "B1000": {
+      "family": "base",
+      "cap_B": 1000,
+      "freeze": "b8c09e264d0c7d7d3628dc3486f7bebeba12b1c0d22a5d714c22941b921898be"
+    },
+    "B5000": {
+      "family": "base",
+      "cap_B": 5000,
+      "freeze": "8a260be28937c2c651a968e80681b813f5ac16c75cd05b23ff5174b41f60cfe1"
+    },
+    "B10000": {
+      "family": "base",
+      "cap_B": 10000,
+      "freeze": "89e5e00fb24ffa45a32d22674ecedbc340442711054602be6a74a8ad45e85120"
+    },
+    "B20000": {
+      "family": "base",
+      "cap_B": 20000,
+      "freeze": "b39e8bff994a74a9a0d717f4ab7ff83e72f90f69f4cdb4e805b410743ca521e8"
+    },
+    "B30000": {
+      "family": "base",
+      "cap_B": 30000,
+      "freeze": "a64568d832d35701e450a5aa23550ecfdde38294e03bc160cc6f576b47628141"
+    },
+    "R1000": {
+      "family": "search",
+      "cap_B": 1000,
+      "freeze": "6387e8bf7d82bea17dd27e88e3a135010281b7b980e213b25dd343b2e6642a69"
+    },
+    "R5000": {
+      "family": "search",
+      "cap_B": 5000,
+      "freeze": "4a26cf8ea578acb9402212e9aa5eaa20250e8e4bd81447c6c2f5f4cceb456d0d"
+    },
+    "R10000": {
+      "family": "search",
+      "cap_B": 10000,
+      "freeze": "073e608f010fc1c7c4e06658bc6598d91141cd3e40df712012a0f3e795b1ea20"
+    },
+    "R20000": {
+      "family": "search",
+      "cap_B": 20000,
+      "freeze": "8e1372cb055437036f0287aaae75e09678fd74ed0947b3a1014e88bec9b33b29"
+    },
+    "R30000": {
+      "family": "search",
+      "cap_B": 30000,
+      "freeze": "81b3fc940d264b39510247c1d7019a27f227aa7308afa4dc327a71522533fb80"
+    }
+  },
+  "engine": {
+    "evaluate.py": "ff7b2d6ca8855eac443aad658e4b3f6b044aa50b384b3b776c9c32dc4382cb48",
+    "renderer.py": "e00a64e51bdb1ed5500c48a411f467a8b4938356e023ebce7bec102f1248d31e",
+    "compare.py": "e2c9df42decd9dbcd0f5f4b147afcaace6e8a85dfd1a0a6f0257dd92a0d56930",
+    "run.py": "db343b0767333a17f3415d40ecb8dc346680eeea1643b684dd01f33e16fbb074",
+    "ladder.py": "94697b2ed3399e11c74dfbb7e8c39729bc041bf251d2f8e786e9f9950457d637"
+  },
+  "frozen_at": "2026-12-30T06:46:26.173877+00:00"
+}

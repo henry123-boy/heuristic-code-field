@@ -1,0 +1,92 @@
+{
+  "plan": "c4200b41722c652a7fe9ab6735e3265ee54a0d76f687c83471f670478913f1cc",
+  "val_scores": {
+    "B1000": "652180ce43ce7bc7c52deba65a21695c64fc1859dd447e0043f12ad2f78bebe3",
+    "B5000": "a36ad0e6534fe61495fd802204057335afb69db69ad7f9fab6632f115a57af34",
+    "B10000": "2be97f22d1a1681d91d59f8d0e73dc173dec9354aedb5623b69c8953e5b1827d",
+    "B20000": "00309a710fc9359f0c11260a0a4ae8b9d89c79c75e15da8a55bde679ba4eab01",
+    "B30000": "a42ba13163c526234944d1462e2ee49a4bfcd0f9cec8d4f1d6c5af2ba346bfdf",
+    "R1000": "3b7c93a707dcc34fd6737fd166e89d5b6b99b9f1b50fd00b015590344a0a96ce",
+    "R5000": "36c034d9dfeaaabd84c73164a80d0e0d57e4f940921a06bba98105d3f7873aa3",
+    "R10000": "8ae89834c4342475c522c1c3a08258af1fe01d56bc8741890d95d0988b5b75ca",
+    "R20000": "a7d68611260d1690c8bee822d9587b15812572252668737bd1d1d23a4f448550",
+    "R30000": "284fee61e01343cdde9a2f08818e1ff71386603529e59ba7ee59f1f8c9c5d2e8"
+  },
+  "choices": [
+    {
+      "family": "*",
+      "cap_B": 1000,
+      "model": "R1000"
+    },
+    {
+      "family": "*",
+      "cap_B": 5000,
+      "model": "R5000"
+    },
+    {
+      "family": "*",
+      "cap_B": 10000,
+      "model": "R10000"
+    },
+    {
+      "family": "*",
+      "cap_B": 20000,
+      "model": "R20000"
+    },
+    {
+      "family": "*",
+      "cap_B": 30000,
+      "model": "R30000"
+    },
+    {
+      "family": "base",
+      "cap_B": 1000,
+      "model": "B1000"
+    },
+    {
+      "family": "base",
+      "cap_B": 5000,
+      "model": "B5000"
+    },
+    {
+      "family": "base",
+      "cap_B": 10000,
+      "model": "B10000"
+    },
+    {
+      "family": "base",
+      "cap_B": 20000,
+      "model": "B20000"
+    },
+    {
+      "family": "base",
+      "cap_B": 30000,
+      "model": "B30000"
+    },
+    {
+      "family": "search",
+      "cap_B": 1000,
+      "model": "R1000"
+    },
+    {
+      "family": "search",
+      "cap_B": 5000,
+      "model": "R5000"
+    },
+    {
+      "family": "search",
+      "cap_B": 10000,
+      "model": "R10000"
+    },
+    {
+      "family": "search",
+      "cap_B": 20000,
+      "model": "R20000"
+    },
+    {
+      "family": "search",
+      "cap_B": 30000,
+      "model": "R30000"
+    }
+  ]
+}

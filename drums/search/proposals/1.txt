@@ -1,0 +1,29 @@
+**Representation: Multi-Resolution Vector-Matrix Neural Surface Field (VM-NSF)**
+Each standalone NumPy file stores a minified decoder plus `base85`-encoded `lzma` (or `zlib`) quantized parameters. From the 100 masks ($\alpha>0.01$), carve a $128^3$ visual hull and extract its 5%-padded PCA oriented bounding box $(R,\mu,b)$ (9 floats). Map arbitrary $x\in\mathbb{R}^3$ and unit direction $d\in\mathbb{S}^2$ to:
+$$u=(R(x-\mu))\oslash b,\;\bar{u}=\operatorname{clip}(u,-1,1),\;\hat{d}=Rd.$$
+At import, reconstruct three 2D planes $M_1,M_2,M_3\in\mathbb{R}^{N\times N\times C}$ ($C=C_g+C_a$) from an $L$-level residual pyramid ($N_\ell=8\cdot2^\ell$, $\ell<L$):
+$$M_k^{(0)}=\Delta_{k,0}Q_{k,0},\;M_k^{(\ell)}=\mathcal{U}_2(M_k^{(\ell-1)})+\Delta_{k,\ell}Q_{k,\ell},$$
+with $2\times$ bilinear upsampling $\mathcal{U}_2$ and channel-major integer $Q_{k,\ell}$ for LZMA zero-run compression. Bilinearly interpolating $M_k$ and linearly interpolating three 1D vectors $V_k\in\mathbb{R}^{N_v\times C}$ yields:
+$$f(\bar{u})=\sum_{k=1}^{3}M_k(\bar{u}_{\setminus k})\odot V_k(\bar{u}_k)=[f_g(\bar{u}),f_a(\bar{u})].$$
+One-hidden-layer SiLU MLPs $g_\theta$ (width $W_g$) and $h_\psi$ (width $W_a$) decode positive-inside SDF, normal, reflection, and RGB:
+$$(s_{\text{res}},\tilde{n})=g_\theta(f_g,\bar{u}),\;s(x)=f_{g,0}(\bar{u})+s_{\text{res}}-\|u-\bar{u}\|_2,\;\hat{n}=\tilde{n}/(\|\tilde{n}\|_2+10^{-6}),$$
+$$r=2(\hat{n}\cdot\hat{d})\hat{n}-\hat{d},\;c(x,d)=\sigma(f_{a,0:3}(\bar{u})+h_\psi(f_a,\hat{n},\hat{d},r,\hat{n}\cdot\hat{d})).$$
+Surface extraction queries only $f_g,g_\theta$; $-\|u-\bar{u}\|_2$ keeps exterior negative.
+
+**Initialization & Fit (~25 min total on RTX 3060)**
+Reserve 10 farthest-point training views for diagnostics (refit final models on all 100; never tune on evaluation views). Fit one hash-grid NeuS teacher $S^*(x)$ (~7 min) using white-composited RGB MSE, mask BCE, Eikonal, and exterior visual-hull losses, then refine on its $256^3$ zero surface. Per budget: initialize $Q_{k,0}\sim\mathcal{N}(0,0.05^2)$, $Q_{k,\ell>0}=0$, $V_k\approx1$; distill $s,\hat{n}$ near $|S^*|<0.05$ and on $\partial[-1,1]^3$ ($s\le-0.05$), and fit $c$ on training pixels back-projected onto visible teacher hits (~45 s). Run 2–3 min quantization-aware fine-tuning with straight-through uniform quantization, $L_1$ sparsity on $Q_{k,\ell>0}$, implicit-differentiation surface RGB MSE, and boundary silhouette loss $\operatorname{BCE}(\sigma(\beta\max_t s(\rho(t))),\alpha)$. Binary-search dead-zone threshold $\tau$ on $Q_{k,\ell>0}$ until exact source bytes $\le B$, then fine-tune nonzeros (30 s).
+
+**Byte Scaling & 1000 B Fallback**
+VM-NSF code takes ~850 B (`lzma`+`b85`); scale `(N_max,L,C_g,C_a,N_v,W_g,W_a,bits)`: 5000 B `(32,3,4,4,32,12,12,5)`; 10000 B `(64,4,4,6,64,16,16,5)`; 20000 B `(128,5,6,8,96,24,28,6)`; 30000 B `(128,5,8,12,128,28,36,6)`.
+**1000 B fallback:** Set $C=0$ and drop normal/specular code (~360 B, `zlib`+`b85`), yielding a diffuse 2-hidden-layer SIREN (`3->18->18->4`, 490 6-bit weights) outputting $(s_{\text{in}},c_{\text{logit}})$ with $s=s_{\text{in}}-\|u-\bar{u}\|_2$, $c=\sigma(c_{\text{logit}})$.
+
+**Failure Adaptation**
+Split 10-view MSE into silhouette, diffuse, and view-variance residuals:
+1. Silhouette/ghosting: shift $C_a\to C_g$; add $M_1\odot M_2\odot M_3$ or oblique planes.
+2. Blurry texture: raise $C_a$, appearance $N_{\max}\to256$.
+3. Weak speculars: use finite-difference $\nabla s$ for $\hat{n}$, encode $r$ with $\sin/\cos$, widen $W_a$.
+4. Quantization drop $>0.5$ dB: use 8-bit MLPs, prune only $\ell=L-1$, or 4-bit k-means codebooks.
+5. Weak 1000 B fallback: compare a diffuse $12^2$ triplane + linear head internally.
+
+**Disproof Test**
+On the 90/10 split at `{5000,10000,20000,30000}` B with identical teacher and compute, VM-NSF is disproved if (a) an equal-byte quantized SIREN beats it by $>0.5$ dB on $\ge2$ budgets, or (b) rotating the OBB $45^\circ$ shifts held-out PSNR $>1.0$ dB or adds $>2\%$ axis-aligned silhouette IoU error.

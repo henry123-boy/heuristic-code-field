@@ -1,0 +1,80 @@
+{
+  "F1000": {
+    "cap_B": 1000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "F5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  },
+  "F10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  },
+  "F20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  },
+  "F30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  }
+}

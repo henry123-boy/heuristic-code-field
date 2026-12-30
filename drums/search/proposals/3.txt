@@ -1,0 +1,29 @@
+**Representation: Haar-Sparse Vector-Matrix Implicit Field (HSVM-IF)**
+Each standalone NumPy file stores an OBB, three 2D orthonormal Haar-wavelet planes $W_a$ paired with 1D axis profiles $V_a\in\mathbb{R}^{R\times G}$ (rank-$3R$ vector-matrix tensor), and two SiLU micro-MLPs. At import, `base85`+`lzma` unpacks subband-ordered `int8` arrays (float16 per-tensor scales); inverse 2D Haar reconstructs $M_a=\mathcal{H}_2^{-1}(W_a)\in\mathbb{R}^{R\times G\times G}$ ($a\in\{0,1,2\}$) in milliseconds. Geometry evaluates in 64k-point chunks, skipping color/normals.
+
+**Equations**
+Map point $x$ and view direction $d$ via $u=\text{diag}(e)^{-1}Q^\top(x-\mu)$, $\tilde{d}=Q^\top d/\|Q^\top d\|$, $u_c=\text{clip}(u,-1,1)$, $g=\frac{1}{2}(u_c+1)(G-1)$. Bilinear $m_a=\text{interp}_2(M_a,g_{\setminus a})$ and linear $v_a=\text{interp}_1(V_a,g_a)$ give $z(u)=[m_0\odot v_0;\,m_1\odot v_1;\,m_2\odot v_2]\in\mathbb{R}^{3R}$.
+A 1-hidden-layer trunk $f_\theta(z(u),u_c)\to(s_{\text{in}},c_d,b)\in\mathbb{R}^{1+3+K}$ (width $H_g$) yields positive-inside surface with negative exterior:
+$$s(x)=s_{\text{in}}(u_c)-\|u-u_c\|_2.$$
+Color computes outward normal via 4-point tetrahedral differences ($\delta=1/G$, $t_j\in\{(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)\}$), reflection $r$, and sigmoid RGB via 1-hidden-layer $g_\phi$ (width $H_c$):
+$$n=-\text{norm}\!\Big(\sum_{j=1}^4 t_j s_{\text{in}}(u_c+\delta t_j)\Big),\; r=\tilde{d}-2(\tilde{d}\cdot n)n,\; c(x,d)=\sigma\big(c_d+g_\phi(b,n,\tilde{d},r,n\cdot\tilde{d})\big).$$
+
+**Initialization and Fit**
+Carve a $128^3$ visual hull ($\alpha>0.5$), fit PCA OBB $(Q,\mu,e)$ with 5% padding, compute positive-inside SDF $s_{\text{VH}}$, and pre-fit $s\approx s_{\text{VH}}$ (300 steps).
+Train one master HSVM-IF ($G=128,R=8,H_g=40,K=16,H_c=28$) on RTX 3060 (~15 min):
+1. *Volumetric* (8k steps): positive-inside NeuS with $\Phi_\beta(s)=(1+e^{\beta s})^{-1}$, $\alpha_i=\max((\Phi_\beta(s_i)-\Phi_\beta(s_{i+1}))/(\Phi_\beta(s_i)+\epsilon),0)$, white-composited $\hat{C}=\sum T_i\alpha_i c_i+T_{\text{end}}\mathbf{1}$. Minimize $\|\hat{C}-C_{\text{gt}}\|_2^2+\lambda_\alpha\text{BCE}(1-T_{\text{end}},\alpha_{\text{gt}})+0.05(\|\nabla_u s\|-1)^2+\lambda_w\|W_{\text{detail}}\|_1$ ($\lambda_\alpha=0.1$).
+2. *Surface* (4k steps): anneal $\beta\to 600$; supervise RGB at bisected ray roots $s(x^*)=0$ using differentiable hit $x^*_{\text{diff}}=\text{sg}(x^*)-\frac{s(\text{sg}(x^*))}{\max(\text{sg}(\nabla s\cdot d),0.1)}d$ (removing volumetric bias).
+
+**Byte Scaling and Fallback**
+Dead-zone STE quantizer $q(w)=\text{sign}(w)\lfloor\max((|w|-\tau)/\Delta,0)+\frac{1}{2}\rfloor$ zeros sparse Haar detail bands for LZMA (minified NumPy runtime ~950 B). For 30/20/10/5 KB, slice top-left $G\times G$ master Haar subbands (scaled by $G/128$) and top-$R$ energy modes into $(G,R,H_g,K,H_c)$: $(128,6,36,16,28)$, $(64,8,32,12,24)$, $(64,4,24,10,16)$, $(32,4,20,8,12)$; distill smaller MLPs (300 steps), run 2k-step QAT (~3 min each), binary-searching $(\tau,\Delta)$ for file bytes $\le B$.
+**1KB fallback**: set $R=0$, drop Haar/normals (~420 B code, raw-deflate `zlib`+`base85`); Fourier encoding $[u,\sin/\cos(2^k\pi u)_{k=0}^2]\to 18\to 14\to(s_{\text{in}},c_d,B\in\mathbb{R}^{3\times 3})$ (~857 params) with $c=\sigma(c_d+B\tilde{d})$, distilled from master + rays (~2 min). Total: ~30 min.
+
+**Agent Adaptation**
+Diagnose on an internal 90/10 training split (refit on all 100 afterward):
+- Silhouette/thin-part error: lower hull threshold to 0.1, split $R$ into geometry/color modes with $\Delta_g<\Delta_c$, raise $\lambda_\alpha$.
+- Concave ghosting: raise $R$, lower $G$.
+- Blurry texture: lower $\lambda_w$, skip $z(u)$ directly into $c_d$.
+- Specular/normal noise: raise eikonal weight, tune $\delta\in[0.5/G,2/G]$, add $r\odot r$.
+
+**Disproof Test**
+On the 90/10 split (5–30 KB), run byte-matched QAT/LZMA controls: (a) pure Fourier-MLP, (b) $V_a\equiv 1$ tri-plane, (c) spatial quantization without Haar, plus Marching-Cubes vs ray-marched PSNR. Disproven if Fourier-MLP matches/beats HSVM-IF at $\ge 10$ KB, either ablation is within 0.2 dB, or grid creases cause $>1.5$ dB MC-vs-raymarch PSNR drop.

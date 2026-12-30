@@ -1,0 +1,12 @@
+{
+  "protocol": "drums-800-cycles8-white-raw-png-meanPSNR-field-e00a64e51bdb",
+  "model": "B30000",
+  "bytes": 29983,
+  "sha256": "372e3d41ed86a7fa2974c041840a1926d03d18d61ac228740f70f98236447246",
+  "artifact": "models/B30000/world.py",
+  "renderer_sha256": "e00a64e51bdb1ed5500c48a411f467a8b4938356e023ebce7bec102f1248d31e",
+  "evaluator_sha256": "ff7b2d6ca8855eac443aad658e4b3f6b044aa50b384b3b776c9c32dc4382cb48",
+  "cap_B": 30000,
+  "recipe": "base",
+  "frozen_at": "2026-12-30T06:46:26.169211+00:00"
+}

@@ -1,0 +1,62 @@
+{
+  "B1000": {
+    "family": "base",
+    "cap_B": 1000,
+    "bytes": 1000,
+    "sha256": "93f7abf344a353641234d19f30cce3bfe2dd9724d0904aa8d23be16703acae97"
+  },
+  "B5000": {
+    "family": "base",
+    "cap_B": 5000,
+    "bytes": 4977,
+    "sha256": "0de15baff0a9666ff416850954e33d788deb7c3d252ef55cbdf050021946eea0"
+  },
+  "B10000": {
+    "family": "base",
+    "cap_B": 10000,
+    "bytes": 9960,
+    "sha256": "4c862ef23c4bd6b0a1436167b69b82ae21a65d38cfe12fe74ef2ee7f3a074a07"
+  },
+  "B20000": {
+    "family": "base",
+    "cap_B": 20000,
+    "bytes": 19978,
+    "sha256": "8fef7a907d896d9b259876f2c47e16378dc94f619efe85f2c9a8ee646080bd57"
+  },
+  "B30000": {
+    "family": "base",
+    "cap_B": 30000,
+    "bytes": 29983,
+    "sha256": "372e3d41ed86a7fa2974c041840a1926d03d18d61ac228740f70f98236447246"
+  },
+  "R1000": {
+    "family": "search",
+    "cap_B": 1000,
+    "bytes": 1000,
+    "sha256": "2dbe1fafc5e96236032c5ed40be6fadf672d77d0923a0710de32252079c8901d"
+  },
+  "R5000": {
+    "family": "search",
+    "cap_B": 5000,
+    "bytes": 4977,
+    "sha256": "227060de64ed820bc5397d4531d625caaf3e52fb70f3bbdf3526d1308a9957c0"
+  },
+  "R10000": {
+    "family": "search",
+    "cap_B": 10000,
+    "bytes": 9986,
+    "sha256": "0d6a367193043ccad0c2bb297751c9df467f3624fe372eefbc2cdb6e3084b7a1"
+  },
+  "R20000": {
+    "family": "search",
+    "cap_B": 20000,
+    "bytes": 19990,
+    "sha256": "fa885486dd69af3816afe4413e9fc4aced0f64d6565df0656392280a83b8bed5"
+  },
+  "R30000": {
+    "family": "search",
+    "cap_B": 30000,
+    "bytes": 29989,
+    "sha256": "cbf5fc533eb15ccf2f0d11beba03d09e79bd4202ba827454f937d0a467791248"
+  }
+}

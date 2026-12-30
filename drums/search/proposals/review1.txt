@@ -1,0 +1,22 @@
+**Failure & Tradeoff**
+Two prior claims failed: wavelet lifting (`W5000–W30000`) loses to spatial grids (`V5000–V30000`) at all ceilings ≥5000B (`W5000` 17.53 vs `V5000` 18.78 dB; `W30000` 21.26 vs `V30000` 21.64), and `reflect` (`L*`/`D*`) hurts `interior_mse` (0.0308–0.0471), regressing from 20kB to 30kB (`L20000` 0.0366 to `L30000` 0.0417; `D20000` 0.0308 to `D30000` 0.0321).
+
+The dominant tradeoff is **contour vs. interior MSE** (`contour_mse` is 2.2–3.8× `interior_mse`), governing the `fourier` (`B*`) to spatial `wave` (`V*`) crossover:
+- **1000B:** `B1000` leads PSNR (14.74 vs `S1000` 14.58) via `interior_mse` (0.0435 vs 0.0462) despite worse `contour_mse` (0.1428 vs 0.1312).
+- **5000B:** `B5000` (18.99) beats `V5000` (18.78) on `contour_mse` (0.0817 vs 0.0868), though `V5000` leads `interior_mse` (0.0278 vs 0.0284) and `fg` (14.33 vs 14.09); `W5000` has top `fg` (14.71) yet worst PSNR (17.53) from `contour_mse` 0.1066.
+- **10000–30000B:** `V10000` (20.03) edges `B10000` (19.94) on `interior_mse` (0.0239 vs 0.0250) while slightly trailing `contour_mse` (0.0670 vs 0.0667) and `p10` (19.28 vs 19.36). `V20000` (20.96) and `V30000` (21.64) sweep all metrics over `B20000`/`B30000` (20.74/21.08), while `V20000`→`V30000` interior gain slows (0.0206→0.0191) relative to contour (0.0514→0.0414).
+
+**What Cannot Be Concluded**
+Measurements use 8 training views (`split="train"`), so unseen-view generalization and overfitting are unknown. Single default runs (`mask_weight=0.11`, `lr_scale=1.0`, `steps=[2400,6000,1400]`) lack seed variance (`V10000` vs `B10000` is within 0.10 dB), pre-quantization FP32 PSNR, packing overhead, runtimes (6h budget), and untested profiles (`fourier` v2 `skip`, `siren` v1).
+
+**Independent Changes**
+1. **Contour weighting:** Raise `mask_weight` (`0.13–0.22`) vs `0.11` control. Size: ~0; quality: +0.15–0.4 dB where contours lag (`B1000`, `V10000`), minor interior risk if high; compute: ~0%.
+2. **Schedule & LR scaling:** `steps_scale` `1.5–2.4`, `lr_scale` `0.8–0.9` vs `1.0/1.0` control. Size: ~0; quality: +0.2–0.6 dB via fuller convergence (largest at 10–30kB); compute: `1.5–2.4×` fit time.
+3. **Profile switch (`B5000` v2):** Test `fourier` `skip` vs `B5000` v0 control. Size: ≤5000B (possible width trim); quality: -0.2 to +0.4 dB on interior detail; compute: +5–10%.
+
+**Next Round & Measurement Request**
+Select combined optimization and mask-weight refits of Round-1 leaders (`B1000`, `B5000`, `V10000`, `V20000`, `V30000`), raising `mask_weight` most at contour-limited 1kB/10kB and `steps_scale` (with lower LR) most at 20kB/30kB. Hold `variant=0`, training set, renderer, and caps fixed. Stop trials on NaN/divergence, cap overflow, or >3× baseline time without stage-2 gain. Request training-only 90/10 internal holdout PSNR, pre- vs post-quantization PSNR, and fit/render times. Allocate remaining budget (keeping 60m for verification) to a `V10000` schedule-only control (`mask_weight=0.11`, `steps_scale=2.0`), `B5000` v2, and 2-seed checks at 1kB/10kB.
+
+```json
+{"actions":[{"parent":"B1000","variant":0,"mask_weight":0.22,"lr_scale":0.9,"steps_scale":1.5},{"parent":"B5000","variant":0,"mask_weight":0.16,"lr_scale":0.9,"steps_scale":1.8},{"parent":"V10000","variant":0,"mask_weight":0.18,"lr_scale":0.85,"steps_scale":2.0},{"parent":"V20000","variant":0,"mask_weight":0.15,"lr_scale":0.85,"steps_scale":2.2},{"parent":"V30000","variant":0,"mask_weight":0.13,"lr_scale":0.8,"steps_scale":2.4}]}
+```

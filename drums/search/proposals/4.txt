@@ -1,0 +1,23 @@
+**Lifting-Wavelet Vector-Matrix Field with Reflection-Aware MLP (LW-VM-MLP)**
+
+**Equations.** Map $\mathbf{x}\in\mathbb{R}^3$ into a PCA-aligned OBB: $\mathbf{u}=\mathbf{A}(\mathbf{x}-\mathbf{o})$, $\tilde{\mathbf{u}}=\operatorname{clip}(\mathbf{u},-1,1)$, $d_{\text{out}}=\|\max(|\mathbf{u}|-\mathbf{1},\mathbf{0})\|_2$. For axes $a\in\{x,y,z\}$ (complementary planes $\bar{a}$), store $R=R_g+R_c$ modes: planes $\mathbf{M}^{(a)}\in\mathbb{R}^{R\times G\times G}$ and vectors $\mathbf{v}^{(a)}\in\mathbb{R}^{R\times G}$, $G=2^L+1$. Store exact linear-lifting interpolating wavelet details (grouped coarse-to-fine by scale $\ell$) and MLP weights as `int8` with per-group scales $\Delta$, plus `fp32` OBB, packed via `zlib`+`base64.b85encode`. At import, reconstruct in-place over $s=2^{L-1},\dots,1$:
+`M[...,::2*s,s::2*s]+=.5*(M[...,::2*s,:-2*s:2*s]+M[...,::2*s,2*s::2*s])`
+`M[...,s::2*s,::s]+=.5*(M[...,:-2*s:2*s,::s]+M[...,2*s::2*s,::s])`
+and `v[...,s::2*s]+=.5*(v[...,:-2*s:2*s]+v[...,2*s::2*s])`. Bilinear/linear lookups give $\mathbf{f}(\tilde{\mathbf{u}})=\sum_a \mathbf{v}^{(a)}(\tilde{u}_a)\odot\mathbf{M}^{(a)}(\tilde{\mathbf{u}}_{\bar{a}})=(\mathbf{f}_g,\mathbf{f}_c)$. Inside-positive SDF is:
+$$s(\mathbf{x})=\Phi_g([\mathbf{f}_g(\tilde{\mathbf{u}}),\gamma(\tilde{\mathbf{u}})])-d_{\text{out}},$$
+with 2-band Fourier features $\gamma$ and 1-hidden-layer SiLU MLP $\Phi_g$ (width $H_g$). For unit view direction $\hat{\mathbf{d}}$, outward normal $\mathbf{n}=-\nabla s/(\|\nabla s\|+10^{-8})$ uses 4-point tetrahedral finite differences ($\epsilon=10^{-3}$), giving reflection $\mathbf{r}=\hat{\mathbf{d}}-2(\hat{\mathbf{d}}\cdot\mathbf{n})\mathbf{n}$ and RGB:
+$$\mathbf{c}(\mathbf{x},\mathbf{d})=\operatorname{clip}\!\big(1.02\sigma(\mathbf{b}_c+\mathbf{W}_d\mathbf{f}_c(\tilde{\mathbf{u}})+\Phi_c([\mathbf{f}_c(\tilde{\mathbf{u}}),\mathbf{n},\mathbf{r},\hat{\mathbf{d}}\cdot\mathbf{n}]))-0.01,0,1\big),$$
+where $\mathbf{W}_d\mathbf{f}_c$ carries sharp diffuse albedo and 1-hidden-layer SiLU MLP $\Phi_c$ (width $H_c$) models speculars and disambiguation.
+
+**Initialization and Fit (~35 min, RTX 3060).**
+1. *OBB & Hull*: Carve a $256^3$ visual hull from the 100 alpha masks ($\alpha>0.5$); compute PCA OBB $(\mathbf{A},\mathbf{o})$ with 5% padding and Euclidean signed distance $s_{\text{VH}}$.
+2. *FP32 Teacher (~8 min)*: Fit uncompressed LW-VM-MLP ($G=129,R_g=6,R_c=14$) initialized to $s_{\text{VH}}$. Run NeuS warmup (annealed logistic density, mask BCE, Eikonal $(\|\nabla s\|-1)^2$, white-composited RGB MSE $\alpha\mathbf{C}+(1-\alpha)\mathbf{1}$), then differentiable marching-cubes refinement: recompute active-edge vertices $\mathbf{p}_0+\frac{s_0}{s_0-s_1}(\mathbf{p}_1-\mathbf{p}_0)$ differentiably and optimize antialiased rasterized white-composited RGB MSE.
+3. *Rate-Distortion Budgets (~5 min each)*: Distill the teacher on near-surface and box samples, apply exact forward lifting (`-=` in reverse), and fine-tune with straight-through dead-zone quantization $\hat{q}=\operatorname{round}(w/\Delta)\mathbf{1}_{|w|>\tau}$ plus rate loss $\lambda_{\text{r}}\sum\log_2(1+|w|/\Delta)$. Adapt $\lambda_{\text{r}}$ against actual `zlib`+`b85` byte size, then bisect $\tau$ to fit $\le B$. Use 10 training views for internal diagnostics only; refit final weights on all 100.
+
+**Byte Scaling & Fallback.**
+- **1000B (Fallback)**: Set $R=0$ and drop lifting/normal code (~320B code); fit a quantized 3-band Fourier MLP ($H=18$, ~750 weights) predicting $s$ and diffuse+linear-$\hat{\mathbf{d}}$ RGB.
+- **5000,10000,20000,30000B** (~650B code): $(G,R_g,R_c,H_g,H_c)=(33,2,4,12,16)$, $(65,3,5,16,24)$, $(65,4,8,24,32)$, $(129,4,10,24,32)$.
+
+**Agent Adaptation.** From internal holdout errors: for axis ghosting, concatenate axis features or add a $17^3$ coarse grid; for staircased silhouettes, raise Eikonal weight and $R_g$; for blurry speculars, Fourier-encode $\mathbf{r}$ and widen $H_c$; for soft albedo, shrink fine $\Delta_\ell$ on $\mathbf{f}_c$; if `zlib` stalls at 20–30KB, switch to `lzma`.
+
+**Disproof Test.** On 90/10 splits of two synthetic scenes (thin diagonal lattice; glossy textured torus) via the shared renderer at 10KB and 30KB, LW-VM-MLP is disproved if it fails to beat matched-byte pure Fourier MLP by $\ge 1.0$ dB or no-lifting VM-MLP by $\ge 0.5$ dB PSNR.

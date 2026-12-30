@@ -1,0 +1,263 @@
+{
+  "B1000": {
+    "cap_B": 1000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B5000": {
+    "cap_B": 5000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B10000": {
+    "cap_B": 10000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B20000": {
+    "cap_B": 20000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "B30000": {
+    "cap_B": 30000,
+    "family": "base",
+    "algorithm": "fourier",
+    "variant": 0
+  },
+  "F1000": {
+    "cap_B": 1000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "F5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  },
+  "F10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  },
+  "F20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  },
+  "F30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "fourier",
+    "variant": 1
+  },
+  "V30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 0
+  },
+  "W30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "wave",
+    "variant": 1
+  },
+  "S1000": {
+    "cap_B": 1000,
+    "family": "search",
+    "algorithm": "siren",
+    "variant": 0
+  },
+  "S5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "siren",
+    "variant": 0
+  },
+  "L5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 0
+  },
+  "D5000": {
+    "cap_B": 5000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 1
+  },
+  "S10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "siren",
+    "variant": 0
+  },
+  "L10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 0
+  },
+  "D10000": {
+    "cap_B": 10000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 1
+  },
+  "S20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "siren",
+    "variant": 0
+  },
+  "L20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 0
+  },
+  "D20000": {
+    "cap_B": 20000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 1
+  },
+  "S30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "siren",
+    "variant": 0
+  },
+  "L30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 0
+  },
+  "D30000": {
+    "cap_B": 30000,
+    "family": "search",
+    "algorithm": "reflect",
+    "variant": 1
+  },
+  "R1000": {
+    "cap_B": 1000,
+    "algorithm": "fourier",
+    "variant": 0,
+    "family": "search",
+    "mask_weight": 0.22,
+    "lr_scale": 0.9,
+    "seed": 809,
+    "steps": [
+      3600,
+      9000,
+      2100
+    ],
+    "parent": "B1000"
+  },
+  "R5000": {
+    "cap_B": 5000,
+    "algorithm": "fourier",
+    "variant": 0,
+    "family": "search",
+    "mask_weight": 0.16,
+    "lr_scale": 0.9,
+    "seed": 809,
+    "steps": [
+      4320,
+      10800,
+      2520
+    ],
+    "parent": "B5000"
+  },
+  "R10000": {
+    "cap_B": 10000,
+    "algorithm": "wave",
+    "variant": 0,
+    "family": "search",
+    "mask_weight": 0.18,
+    "lr_scale": 0.85,
+    "seed": 809,
+    "steps": [
+      4800,
+      12000,
+      2800
+    ],
+    "parent": "V10000"
+  },
+  "R20000": {
+    "cap_B": 20000,
+    "algorithm": "wave",
+    "variant": 0,
+    "family": "search",
+    "mask_weight": 0.15,
+    "lr_scale": 0.85,
+    "seed": 809,
+    "steps": [
+      5280,
+      13200,
+      3080
+    ],
+    "parent": "V20000"
+  },
+  "R30000": {
+    "cap_B": 30000,
+    "algorithm": "wave",
+    "variant": 0,
+    "family": "search",
+    "mask_weight": 0.13,
+    "lr_scale": 0.8,
+    "seed": 809,
+    "steps": [
+      5760,
+      14400,
+      3360
+    ],
+    "parent": "V30000"
+  }
+}

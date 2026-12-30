@@ -1,0 +1,55 @@
+{
+  "source": "https://huggingface.co/datasets/XayahHina/nerf_synthetic/resolve/b7e3565dc1c788adb81624aff73b4a989e88b1f1/nerf_synthetic.zip",
+  "mirror": "https://huggingface.co/api/datasets/pablovela5620/nerf-synthetic-mirror/tree/23e7eaa65ff836405329c7b6b4a34afaeb3a70e2/drums?recursive=true",
+  "scene": "drums",
+  "width": 800,
+  "height": 800,
+  "channels": "RGBA",
+  "bits": 8,
+  "splits": {
+    "train": {
+      "split": "train",
+      "n": 100,
+      "fov": 0.6194058656692505,
+      "unique_poses_round6": 100,
+      "unique_png_sha256": 100,
+      "archive_sha256": "915ba1ba3af75fd091ac9d79a1698711da09d70a0e0efc8e8a7d59695cb658fc",
+      "archive_bytes": 36476108,
+      "cameras_sha256": "8f2b1bc0621a7ed6797ac36ab6dd85f83a6a27661d5dbbf1d62ecd9e2ff72887"
+    },
+    "val": {
+      "split": "val",
+      "n": 100,
+      "fov": 0.6194058656692505,
+      "unique_poses_round6": 100,
+      "unique_png_sha256": 100,
+      "archive_sha256": "5fbd823c63b9d559c0888041cc4ea267bdf02eec8084705104dc63639cf1b8f5",
+      "archive_bytes": 36534877,
+      "cameras_sha256": "cbb5d0aa1c64464c6828019543c40013ba7b40901f25c3c895c0307aa264c764"
+    },
+    "test": {
+      "split": "test",
+      "n": 200,
+      "fov": 0.6194058656692505,
+      "unique_poses_round6": 200,
+      "unique_png_sha256": 200,
+      "archive_sha256": "74cfd414a7277a840991a441769fc03cf6ffe149b62cc57db2753874b445ad96",
+      "archive_bytes": 71724089,
+      "cameras_sha256": "18284a7af1fc10e125386dfdeb4ba5ac0eda67f592935ee45dba9b014870bae0"
+    }
+  },
+  "cross_split": {
+    "train-val": {
+      "overlap_poses_round6": 0,
+      "overlap_png_sha256": 0
+    },
+    "train-test": {
+      "overlap_poses_round6": 0,
+      "overlap_png_sha256": 0
+    },
+    "val-test": {
+      "overlap_poses_round6": 0,
+      "overlap_png_sha256": 0
+    }
+  }
+}

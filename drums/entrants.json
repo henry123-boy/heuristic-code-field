@@ -1,0 +1,42 @@
+{
+  "B1000": {
+    "family": "base",
+    "cap_B": 1000
+  },
+  "B5000": {
+    "family": "base",
+    "cap_B": 5000
+  },
+  "B10000": {
+    "family": "base",
+    "cap_B": 10000
+  },
+  "B20000": {
+    "family": "base",
+    "cap_B": 20000
+  },
+  "B30000": {
+    "family": "base",
+    "cap_B": 30000
+  },
+  "R1000": {
+    "family": "search",
+    "cap_B": 1000
+  },
+  "R5000": {
+    "family": "search",
+    "cap_B": 5000
+  },
+  "R10000": {
+    "family": "search",
+    "cap_B": 10000
+  },
+  "R20000": {
+    "family": "search",
+    "cap_B": 20000
+  },
+  "R30000": {
+    "family": "search",
+    "cap_B": 30000
+  }
+}
