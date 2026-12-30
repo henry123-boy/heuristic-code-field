@@ -1,0 +1,24 @@
+{
+  "contract": "c387d29e222e8f8b468024fa9b0b53e29d4ba33abe99c2e581f550fe1f9ab9d2",
+  "strict": true,
+  "models": {
+    "AX": {
+      "family": "axis",
+      "cap_B": 30000,
+      "freeze": "63953b1835664a1ff2d905b7ea8e668a7410c52841f8b2cd327df26b5acc45a6"
+    },
+    "CP30": {
+      "family": "legacy",
+      "cap_B": 30000,
+      "freeze": "9e2745c75ef767a5b96b6f07a566c16142d1c13c15bf1f8f90ccc4497a57e00b"
+    }
+  },
+  "engine": {
+    "evaluate.py": "94170b9459138570361d4e6578cd86dbd82fe136bdf9efaaad68ccdf9031ffe7",
+    "renderer.py": "e00a64e51bdb1ed5500c48a411f467a8b4938356e023ebce7bec102f1248d31e",
+    "compare.py": "e2c9df42decd9dbcd0f5f4b147afcaace6e8a85dfd1a0a6f0257dd92a0d56930",
+    "run.py": "db343b0767333a17f3415d40ecb8dc346680eeea1643b684dd01f33e16fbb074",
+    "ladder.py": "94697b2ed3399e11c74dfbb7e8c39729bc041bf251d2f8e786e9f9950457d637"
+  },
+  "frozen_at": "2026-12-30T08:27:40.151815+00:00"
+}

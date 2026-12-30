@@ -1,0 +1,27 @@
+{
+  "protocol": "drums-800-cycles8-white-raw-png-meanPSNR-field-e00a64e51bdb",
+  "models": {
+    "AX": {
+      "cap_B": 30000,
+      "bytes": 29268,
+      "sha256": "e5a8cbf086348ae261c0311c482efa1156200f603942e218f472fa4a253818f8",
+      "val_psnr": 23.418867960730157,
+      "val_fg": 17.605124346429278,
+      "freeze_sha256": "63953b1835664a1ff2d905b7ea8e668a7410c52841f8b2cd327df26b5acc45a6",
+      "val_scores_sha256": "3ce7a0b810b1c643eb8b8f05956ec5a4b73e52fc615b137d78a9ec6cfe72bec8",
+      "val_summary_sha256": "f729be497cbf6958875da0533b99d332245ab7c72744a56c6e1e4578c7b76b8d"
+    },
+    "CP30": {
+      "cap_B": 30000,
+      "bytes": 29112,
+      "sha256": "4218eb8e83c199ee8f0496f68aef76785d77448ba7df5b55658b5e49d24e54f7",
+      "val_psnr": 23.305834420212804,
+      "val_fg": 17.5428909277496,
+      "freeze_sha256": "9e2745c75ef767a5b96b6f07a566c16142d1c13c15bf1f8f90ccc4497a57e00b",
+      "val_scores_sha256": "26fe891e1712c4a50748eae05b1ad280f1bea5e58f33b3b28e9fd8f3c596b93f",
+      "val_summary_sha256": "53299f88dc480bd85aef9a9e18595c06b4c7ee10b2f6bee2e59d0330c41663b5"
+    }
+  },
+  "locked_at": "2026-12-30T08:34:00.797671+00:00",
+  "val_dataset_sha256": "85d127ef0cae2ce87956482a5670969c6872580a6bcb9769371697bb935393f9"
+}

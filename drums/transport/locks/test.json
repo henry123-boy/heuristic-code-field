@@ -1,0 +1,62 @@
+{
+  "cycles/CP30": {
+    "psnr": 22.83663253374032,
+    "fg": 16.748455381952343,
+    "scores": "df401c0ec1ffa599f6683e4809abaee20a39faeaaca97c4b870142eb270fa434"
+  },
+  "cycles/DIFF": {
+    "psnr": 23.07577255702146,
+    "fg": 16.91354040039687,
+    "scores": "ff6d160a6496491776badba3828a8b326394d8a114c2f24b49601657b3fc3da4"
+  },
+  "cycles/AX": {
+    "psnr": 22.918939072119812,
+    "fg": 16.78666653156209,
+    "scores": "1fbb363c2c766ee8d5dd9cb3a490b8bea4c940782a75072b5258ba9c0cb22fab"
+  },
+  "cycles/AD": {
+    "psnr": 23.15513956707795,
+    "fg": 16.924333540092345,
+    "scores": "5d277f1716e0e4af617fe16d77c392f6b6014fe3a6cf9612673064ca35fdeb74"
+  },
+  "layers/AX": {
+    "psnr": 22.959191930233533,
+    "fg": 16.816795592763306,
+    "scores": "0f01a88720a1004de0dfe348f86356663bebdc025c86b7d1ca9702bd1faf7148"
+  },
+  "layers/CHORD": {
+    "psnr": 23.024807245959536,
+    "fg": 16.777355365028612,
+    "scores": "6769254fd5c07ed9620f5da1b15caacb857cab8a8c3965013e3dd1122439613f"
+  },
+  "layers/MIX": {
+    "psnr": 23.167547757282172,
+    "fg": 16.912806342815117,
+    "scores": "abd5b15ee2cd843cc07344e4eb6521386cc533120e089194b40cb3997723ffd4"
+  },
+  "layers/CP30": {
+    "psnr": 22.86424386228893,
+    "fg": 16.764565025328526,
+    "scores": "c2a4ab5c65b7cc6ac84f5a80429acca40153e80fc40d951d4d18b0ad73b07cf8"
+  },
+  "layers/CONT": {
+    "psnr": 22.859360149051117,
+    "fg": 16.748444001742563,
+    "scores": "e5486cdf85d55efec8ca4935423ea9f6bfb30988457a0600a9a21534e65fa967"
+  },
+  "layers/ANG": {
+    "psnr": 22.8621525562187,
+    "fg": 16.7504798765811,
+    "scores": "e15e8dbe5155f0dcd276fe63c00064c8379120b964946ecd2828c1148147a273"
+  },
+  "layers/FANO": {
+    "psnr": 22.803311957590527,
+    "fg": 16.70529722664123,
+    "scores": "55884e7bf0bc45175ec788fef03f842eb86c5c9ab3063c4daf0876cce9116fea"
+  },
+  "layers/BAND": {
+    "psnr": 23.03301364055829,
+    "fg": 16.843488716084668,
+    "scores": "9771fdc3345d0e8e53367e9e3d4918a61675d50b5f2a442a76ff5b637b06c221"
+  }
+}

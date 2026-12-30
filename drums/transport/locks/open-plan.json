@@ -1,0 +1,38 @@
+{
+  "variants": [
+    "CP30",
+    "AX",
+    "CHORD",
+    "MIX",
+    "DIFF",
+    "AD",
+    "FANO",
+    "ANG",
+    "CONT",
+    "BAND"
+  ],
+  "protocol": "Drums, 800x800 white Raw 8 samples, separate optical and raster comparisons",
+  "code": {
+    "layers.py": "d1a32151f6e56c9f8285bfbc3454a86ca4662537ed7d7c045dd75afd69742695",
+    "measure.py": "8e8d34342da9fab57462913022e39f005014ce63c211f85ec808ae8d5c42427e",
+    "lock.py": "4de9681f5bbb754fbb9337a768cb6f2bfd14be7b92508c4437bc46e3d2c32c76",
+    "renderer.py": "e00a64e51bdb1ed5500c48a411f467a8b4938356e023ebce7bec102f1248d31e",
+    "volume.cu": "257f1f7f97c2f8fe67d74b56228bf2c6c69e6c77105e8082949d62b2302896b8",
+    "raster.cu": "582933bc61e67deba930514d4e8413b18d7797a78caea5e08714c983338da0c3",
+    "evaluate.py": "94170b9459138570361d4e6578cd86dbd82fe136bdf9efaaad68ccdf9031ffe7",
+    "run.py": "db343b0767333a17f3415d40ecb8dc346680eeea1643b684dd01f33e16fbb074"
+  },
+  "fields": {
+    "CP30": "4218eb8e83c199ee8f0496f68aef76785d77448ba7df5b55658b5e49d24e54f7",
+    "AX": "e5a8cbf086348ae261c0311c482efa1156200f603942e218f472fa4a253818f8",
+    "CHORD": "fc41d1d23c3abf4cd9a7c766d2d80d0b0f6223f806706e34abfde9d32a5a21aa",
+    "MIX": "6d1aca2e67b23962b8d2a6a83456f9569afa07481e8aa04ddb76ad0d4f34a1e4",
+    "DIFF": "298dd00a8e98e76a3495e42fabd94b0c59380bd8de49ed7660851f7fdcbc16b7",
+    "AD": "64d3a19f67c77ef7eef24ea925f24b6023cd30bb682cd2e6dc78e833be391fc0",
+    "FANO": "1ef9eeb532ff28f9404e778aea56bb927d92dee415abc98d3382c31a9232ff45",
+    "ANG": "88c68a3b8b4c742511f63f1c157f5a12ad54e152ca9faa96e9899f94b97119eb",
+    "CONT": "14d4a88e0bffc1d9d1502c6f16d858a1e43061c42b8b8ca0dae9d1f48202b435",
+    "BAND": "1442e8c1c9f77a95dd1fed25c62d6c9894c8ed5a7b9525e94cf0bbbe0dd0b9c3"
+  },
+  "frozen": "2026-12-30T08:27:57.009100+00:00"
+}

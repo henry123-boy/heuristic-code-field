@@ -51,6 +51,8 @@ A [follow-up with broader proposals](drums/followup/) found a **993 B** fallback
 
 The [CP30 replay](drums/followup/models/CP30/world.py) reached **22.819 dB** in 29,112 B using a previously developed recipe. It was added after the original search.
 
+A [30 kB rendering study](drums/transport/) reached **23.155 dB** with Cycles plus a learned image response and **23.168 dB** with a three-hit rasterizer. Both scores are test means. Each backend has its own rerendered control.
+
 ## Chair · can we replace CP?
 
 [Four representations, three budgets](chair/) · [Per-view scores](chair/per-view.csv) · [Agent skill and evaluation harness](skills/)

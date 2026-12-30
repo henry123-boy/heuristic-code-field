@@ -1,0 +1,70 @@
+{
+  "plan": "fc7d27f6472e0f75b9588adee10f5a0edacb2b2574ede3e1c52f8d102599b3dd",
+  "scores": {
+    "cycles/CP30": {
+      "psnr": 23.305834420212804,
+      "fg": 17.5428909277496,
+      "scores": "368f5340e75322a48c0e481d6a8d45433edfec7667c19d92a8abec11b28f063a"
+    },
+    "cycles/DIFF": {
+      "psnr": 23.559109577837468,
+      "fg": 17.720075964533155,
+      "scores": "fbee0109b2370d07e90d4a090a275fcd9b700fda3e3e753f1a119ea4a1b4b61b"
+    },
+    "cycles/AX": {
+      "psnr": 23.418867960730157,
+      "fg": 17.605124346429285,
+      "scores": "7037de64c6adfad49bfc3fc3d5526196852d5bd0193fc7e58ac01ba42846239d"
+    },
+    "cycles/AD": {
+      "psnr": 23.660820844566647,
+      "fg": 17.74408865037512,
+      "scores": "04fcdbccf063d824327bef8a81404c1e6d66e4a2f8f8bb6043c816aa046632b5"
+    },
+    "layers/AX": {
+      "psnr": 23.449447651462147,
+      "fg": 17.622655503769657,
+      "scores": "98430649012fdc2fd8e571cab392f0da832901bc54fb474ae6884fb89f84b3e8"
+    },
+    "layers/CHORD": {
+      "psnr": 23.49858699359882,
+      "fg": 17.56779295526923,
+      "scores": "102ea979f1a131ec027f426d67af892ed51db47efef1f8237bd56c6b48cd740b"
+    },
+    "layers/MIX": {
+      "psnr": 23.65903158203198,
+      "fg": 17.71925921429563,
+      "scores": "da5691da1b61e2e00d1c11ccc039615962883d4eb36a16c8e80a08af6c7c5141"
+    },
+    "layers/CP30": {
+      "psnr": 23.3346444416512,
+      "fg": 17.55965576840309,
+      "scores": "f0314e1f0b66715150fd3bf745051b939dc8f43e3d05d7ac11dc28d608365e5d"
+    },
+    "layers/CONT": {
+      "psnr": 23.33594846936177,
+      "fg": 17.550770832040442,
+      "scores": "2fb526a95188617077031e74d1c2709423c99d075bd1736c7a43e7e38c280b3a"
+    },
+    "layers/ANG": {
+      "psnr": 23.355935940821883,
+      "fg": 17.57404332393399,
+      "scores": "4019903d6b9e54395b0d61a3551312010386a9560c77abaf10e86f469a573981"
+    },
+    "layers/FANO": {
+      "psnr": 23.28224607283491,
+      "fg": 17.518540060391082,
+      "scores": "edc90b3249fbb1fef48e20dbe494d3bc7304a6a0b69cba81bc223948fca3916e"
+    },
+    "layers/BAND": {
+      "psnr": 23.52967965315203,
+      "fg": 17.668438691891083,
+      "scores": "1d01b69a8620500a7e2b454ac23fca92f477f9f97189f68d9679a2564613bc12"
+    }
+  },
+  "chosen": {
+    "cycles": "cycles/AD",
+    "layers": "layers/MIX"
+  },
+  "at": "2026-12-30T08:38:12.671092+00:00"
+}

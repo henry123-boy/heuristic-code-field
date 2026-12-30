@@ -1,0 +1,24 @@
+{
+  "plan": "0c36c61444be4e50bd03f6a3af76878db8960b3a34610b7b30d0dd0d6ec815a0",
+  "val_scores": {
+    "AX": "3ce7a0b810b1c643eb8b8f05956ec5a4b73e52fc615b137d78a9ec6cfe72bec8",
+    "CP30": "26fe891e1712c4a50748eae05b1ad280f1bea5e58f33b3b28e9fd8f3c596b93f"
+  },
+  "choices": [
+    {
+      "family": "*",
+      "cap_B": 30000,
+      "model": "AX"
+    },
+    {
+      "family": "axis",
+      "cap_B": 30000,
+      "model": "AX"
+    },
+    {
+      "family": "legacy",
+      "cap_B": 30000,
+      "model": "CP30"
+    }
+  ]
+}
