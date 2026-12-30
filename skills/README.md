@@ -28,6 +28,8 @@ Use `--history fresh` only for genuinely unused holdouts. For a shorter first ru
 
 The default controller needs no agent service. It fits and serializes candidates, ranks training renders, adapts a refit per cap, freezes paired entrants, selects a frontier on validation and scores the frozen entries on test. It uses the algorithms shipped with the kit. Add `--agent-command agy` for four text proposals, a judge and a training-only reviewer. A bounded review can change which refits actually run. **New code requires a coding agent and review.** See [extending the search](heuristic-field-search/references/plugins.md) and the [agent bridge](heuristic-field-search/references/roles/bridge.md).
 
+An unavailable agent stops an agent-assisted run by default. For unattended work, add `--allow-internal-fallback --agent-timeout 420` with `--agent-command`. A failed call or rejected review then switches to the internal policy and records `agent-fallback.json` for all remaining phases. The wall clock still applies. An explicitly supplied review file always has to pass validation.
+
 Read `runs/demo/progress.jsonl`, `decision.json`, `champions.json` and finally `bundle/README.md`. Resume by repeating the command with the same settings. The clock starts on the first invocation and includes pauses. Increase `--hours` only when additional compute is available. Machine provisioning, billing and shutdown are external. Training is stochastic and may give different results on another system.
 
 ## Reuse the evaluator alone

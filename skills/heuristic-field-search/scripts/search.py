@@ -51,8 +51,13 @@ def main():
     p.add_argument("--hours", type=float, default=6.,help="wall clock ceiling since the first invocation")
     p.add_argument("--until",choices=PHASES,default="test")
     p.add_argument("--agent-command", help="agy or trusted stdin CLI on the controller")
+    p.add_argument("--allow-internal-fallback",action="store_true",
+                   help="Continue with the internal policy after a failed agent call")
+    p.add_argument("--agent-timeout",type=int,default=900,help="maximum seconds per agent invocation")
     p.add_argument("--review-file",type=Path,help="separate controller's bounded training review")
     a=p.parse_args()
+    if a.agent_timeout < 1 or (a.allow_internal_fallback and not a.agent_command):
+        p.error("Use a positive agent timeout. Fallback requires --agent-command")
     start=time.time()
     work=a.work.resolve()
     source=a.data.resolve()
@@ -130,9 +135,23 @@ def main():
         call("finalize.py","freeze")
         locked=True
         event("recovered-freeze",plan=file_hash(work/"plan.lock.json"))
+    failure=work/"agent-fallback.json"
+    def fallback(task,exc):
+        if not a.allow_internal_fallback or (work/"decision.json").exists():
+            raise exc
+        info=dict(task=task,error=str(exc))
+        record(failure,info)
+        event("agent-fallback",**info)
+    def ask(task,*extra):
+        try:
+            call(HERE/"agents.py",task,"--root",agents,"--command",a.agent_command,
+                 "--timeout",a.agent_timeout,*common,*extra)
+        except RuntimeError as exc:
+            fallback(task,exc)
     if a.agent_command and not locked and not decided:
         for task in ("propose","judge"):
-            call(HERE/"agents.py",task,"--root",agents,"--command",a.agent_command,"--timeout",900,*common)
+            if not failure.exists():
+                ask(task)
     if not locked:
         training=stage(work,source,"train")
         event("train",**training)
@@ -155,14 +174,18 @@ def main():
         if a.until=="pilots":return
         review=a.review_file.resolve() if a.review_file else None
         if not decided:
-            if a.agent_command:
-                call(HERE/"agents.py","review","--root",agents,"--input",work/"diagnostics.json",
-                     "--command",a.agent_command,"--timeout",900,*common)
-                review=agents/"review1.reply"
+            if a.agent_command and not failure.exists():
+                ask("review","--input",work/"diagnostics.json")
+                if not failure.exists():
+                    review=agents/"review1.reply"
             if review:
                 copy=work/"critic.txt"
                 if review!=copy:shutil.copyfile(review,copy)
-                call("search/policy.py","--review","critic.txt")
+                try:
+                    call("search/policy.py","--review","critic.txt")
+                except RuntimeError as exc:
+                    fallback("compile-review",exc)
+                    call("search/policy.py")
             else:
                 call("search/policy.py")
         else:

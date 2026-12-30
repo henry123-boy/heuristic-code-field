@@ -142,6 +142,21 @@ class ResumeTests(unittest.TestCase):
         self.assertTrue((self.root / "plan.lock.json").exists())
         self.assertEqual(self.invoke("freeze"), [])
 
+    def test_agent_error_requires_explicit_fallback(self):
+        argv=["search.py",str(self.root),"--data",str(self.root.parent/"src"),
+              "--scene","example","--history","fresh","--until","init",
+              "--agent-command","fixture"]
+        with (patch.object(sys,"argv",argv), patch.object(search,"stage",return_value={}),
+              patch.object(subprocess,"Popen",return_value=SimpleNamespace(wait=lambda timeout:1)) as launch,
+              redirect_stdout(io.StringIO())):
+            with self.assertRaises(RuntimeError):search.main()
+            self.assertFalse((self.root/"agent-fallback.json").exists())
+            argv.append("--allow-internal-fallback")
+            search.main()
+            search.main()
+            self.assertEqual(launch.call_count,2)
+            self.assertEqual(search.read(self.root/"agent-fallback.json")["task"],"propose")
+
     def test_no_early_holdout_or_clock_reset(self):
         self.assertEqual(self.invoke("init"), ["train"])
         clock = (self.root / "started.json").read_bytes()
