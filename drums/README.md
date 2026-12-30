@@ -1,25 +1,53 @@
-# Drums · validation ladder
+# Drums · executable surface fields
 
-Each field uses the same external renderer on 100 held-out 800 × 800 validation images. Both versions fit the same 100 training images. The complete test set is still rendering.
+[Blind proposals and search records](search/) · [All training runs](search/training.csv) · [Prepare the data](dataset/) · [Repeat the study](search/#repeat-the-search)
 
-| Cap | Bytes | Control dB | Selected dB | Preview |
-|---:|---:|---:|---:|---|
-| 1 kB | 1,000 | 14.951 | [15.491](models/R1000/world.py) | [View 13](previews/R1000.png) |
-| 5 kB | 4,977 | 19.130 | [19.461](models/R5000/world.py) | [View 13](previews/R5000.png) |
-| 10 kB | 9,986 | 20.057 | [20.492](models/R10000/world.py) | [View 13](previews/R10000.png) |
-| 20 kB | 19,990 | 20.866 | [21.279](models/R20000/world.py) | [View 13](previews/R20000.png) |
-| 30 kB | 29,989 | 21.230 | [21.772](models/R30000/world.py) | [View 13](previews/R30000.png) |
+| 1 kB | 10 kB | 30 kB |
+|:---:|:---:|:---:|
+| ![R1000](previews/R1000.png) | ![R10000](previews/R10000.png) | ![R30000](previews/R30000.png) |
 
-[Training records](search/) · [36 candidate programs](search/training.csv) · [Attribution](dataset/)
+All previews use validation camera 13. The NumPy programs and images are reconstructions of [Drums by bryanajones](https://www.blendswap.com/blend/13383), credited under CC BY in the [dataset notes](dataset/). Changes include multiview fitting, quantization, surface extraction and rerendering. The original images are excluded.
 
-Run inside this directory on Linux with Python 3.11.
+100 training, 100 validation and 200 test views. Benchmark history is marked `fresh`.
+
+## Reproduce a preview
+
+Use Python 3.11 in this folder. The first command checks the saved numbers and hashes with the standard library alone. The preview requires Blender's Python package and NumPy.
 
 ```sh
+python verify.py
 python -m pip install -r requirements.txt
-python search/check.py
-OPENBLAS_NUM_THREADS=1 python replay.py models/R30000/world.py camera.json 0 --out render
+OPENBLAS_NUM_THREADS=1 python replay.py models/R1000/world.py camera.json 0 --out render
 ```
 
-![Reconstruction](previews/R30000.png)
+The bundled camera at index 0 is validation view 13. Open `render/0.png`. Use only trusted field programs. The renderer executes Python code.
 
-Fields and previews are reconstructions of [Drums by bryanajones](https://www.blendswap.com/blend/13383), credited under CC BY in the [dataset notes](dataset/).
+## Paired programs
+
+Each cell shows actual bytes and mean test PSNR in dB. Click a name for its program. Wins count paired views where search improved on base at the same cap.
+
+| Cap (B) | Base | Search | Δ test (dB) | Wins |
+|---:|---:|---:|---:|---:|
+| 1,000 | [B1000](models/B1000/world.py) · 1,000 B · 14.420 | [R1000](models/R1000/world.py) · 1,000 B · 14.995 | +0.575 | 196 |
+| 5,000 | [B5000](models/B5000/world.py) · 4,977 B · 18.698 | [R5000](models/R5000/world.py) · 4,977 B · 19.017 | +0.319 | 196 |
+| 10,000 | [B10000](models/B10000/world.py) · 9,960 B · 19.656 | [R10000](models/R10000/world.py) · 9,986 B · 20.079 | +0.423 | 199 |
+| 20,000 | [B20000](models/B20000/world.py) · 19,978 B · 20.368 | [R20000](models/R20000/world.py) · 19,990 B · 20.920 | +0.552 | 200 |
+| 30,000 | [B30000](models/B30000/world.py) · 29,983 B · 20.790 | [R30000](models/R30000/world.py) · 29,989 B · 21.439 | +0.649 | 200 |
+
+## Validation-selected frontier
+
+Each budget can reuse a smaller field. The highest mean validation PSNR wins, with ties broken by fewer bytes and then by name.
+
+| Cap (B) | Program | Actual B | Val dB | Test dB | Preview |
+|---:|---|---:|---:|---:|---|
+| 1,000 | [R1000](models/R1000/world.py) | 1,000 | 15.491 | 14.995 | [Image](previews/R1000.png) |
+| 5,000 | [R5000](models/R5000/world.py) | 4,977 | 19.461 | 19.017 | [Image](previews/R5000.png) |
+| 10,000 | [R10000](models/R10000/world.py) | 9,986 | 20.492 | 20.079 | [Image](previews/R10000.png) |
+| 20,000 | [R20000](models/R20000/world.py) | 19,990 | 21.279 | 20.920 | [Image](previews/R20000.png) |
+| 30,000 | [R30000](models/R30000/world.py) | 29,989 | 21.772 | 21.439 | [Image](previews/R30000.png) |
+
+The complete NumPy field including decoder and learned state counts toward the cap. The renderer, libraries, offline fitting code and camera are external. RGB scores use 800 × 800 white-background Raw PNGs from Cycles with 8 samples. Compute PSNR for each view with peak 1, then average dB. Foreground uses reference alpha above 0.5. The lower decile uses the nearest rank.
+
+[All scores](results.csv) · [Per-view records](per-view.csv) · [All frontiers](frontier.csv) · [Predicted previews](previews/)
+
+Verification checks the recorded MSE, hashes and selection. Independent pixel verification requires the original dataset. Correlated views of one scene cannot establish general performance.

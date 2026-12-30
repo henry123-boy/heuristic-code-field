@@ -31,8 +31,8 @@ The first pilot run needed export fixes and a restart after a CUDA worker crashe
 
 - [All training scores](training.csv) include losing candidates. [Recipes](trials.json), [fit records](fits.json), [training results](train.json) and [unselected programs](alternatives/) preserve the decisions.
 - Each cap promoted one fixed control and the best distinct challenger by mean training preview PSNR. [Ten frozen programs](../models/) were evaluated on all 100 validation images. Validation chose the best eligible program per byte ceiling, allowing smaller files.
-- The GPU host received validation after the entrants were locked and test after validation selection was locked. The held-out test run is in progress.
-- Run `python search/check.py` from `drums/` to check program hashes, applied actions and promotion.
+- The GPU host received validation after the entrants were locked and test after validation selection was locked. All ten programs were scored on all 200 test images. [Per-view data](../per-view.csv) covers both splits. The test results cannot change which files appear on the frontier.
+- Run `python search/check.py` and `python verify.py` from `drums/`. The first checks training files, applied actions and promotion. The second checks the released measurements, locks and bundled previews. Neither command retrains a field.
 
 ## Repeat the search
 
