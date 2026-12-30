@@ -49,6 +49,8 @@ Foreground PSNR uses pixels with reference alpha above 0.5. The images show vali
 
 A [follow-up with broader proposals](drums/followup/) found a **993 B** fallback that reached **15.298 dB** on the same test set. It is reported separately because the first ladder had already been selected.
 
+The [CP30 replay](drums/followup/models/CP30/world.py) reached **22.819 dB** in 29,112 B using a previously developed recipe. It was added after the original search.
+
 ## Chair · can we replace CP?
 
 [Four representations, three budgets](chair/) · [Per-view scores](chair/per-view.csv) · [Agent skill and evaluation harness](skills/)

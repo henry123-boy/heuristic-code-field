@@ -1,0 +1,29 @@
+{
+  "contract": "e41d40a1bed2b2dde80efe8959b2e28e941f58c99cd197ae3571fa73c9b0963a",
+  "strict": true,
+  "models": {
+    "CP5": {
+      "family": "cp",
+      "cap_B": 5000,
+      "freeze": "fcf616d309b96f924ae3443600d889afd9f231d4ccbcce55f2995caefa3555f6"
+    },
+    "CP10": {
+      "family": "cp",
+      "cap_B": 10000,
+      "freeze": "853076e24855f8ed539f581b4250a09b9bad79f07a6b903728788cbae5b94e7f"
+    },
+    "CP30": {
+      "family": "cp",
+      "cap_B": 30000,
+      "freeze": "66b083a1ea19379985ba1d3adc7bf441e9a511ea5b8fd60302622b4bb908e027"
+    }
+  },
+  "engine": {
+    "evaluate.py": "ff7b2d6ca8855eac443aad658e4b3f6b044aa50b384b3b776c9c32dc4382cb48",
+    "renderer.py": "e00a64e51bdb1ed5500c48a411f467a8b4938356e023ebce7bec102f1248d31e",
+    "compare.py": "e2c9df42decd9dbcd0f5f4b147afcaace6e8a85dfd1a0a6f0257dd92a0d56930",
+    "run.py": "db343b0767333a17f3415d40ecb8dc346680eeea1643b684dd01f33e16fbb074",
+    "ladder.py": "94697b2ed3399e11c74dfbb7e8c39729bc041bf251d2f8e786e9f9950457d637"
+  },
+  "frozen_at": "2026-12-30T07:51:05.938800+00:00"
+}

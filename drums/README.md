@@ -12,7 +12,7 @@ All previews use validation camera 13. The NumPy programs and images are reconst
 
 ## Follow-up after the first benchmark
 
-A second round of blind proposals surfaced [a 993 B CP field](followup/models/recovered/world.py) in a fallback. It reached **15.298 dB** on test, +0.302 dB over R1000. A separate historical CP control reached 20.800 dB at 9,826 B. [See the paired comparisons and prompts](followup/). These replay results are separate from the original locked ladder below.
+A second round of blind proposals surfaced [a 993 B CP field](followup/models/recovered/world.py) in a fallback. It reached **15.298 dB** on test, +0.302 dB over R1000. Refitting our earlier CP recipe reached **20.990 dB** in [9,841 B](followup/models/CP10/world.py) and **22.819 dB** in [29,112 B](followup/models/CP30/world.py). [See the paired comparisons and prompts](followup/). These replay results are separate from the original locked ladder below.
 
 ## Reproduce a preview
 

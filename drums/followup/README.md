@@ -27,6 +27,9 @@ All deltas use the original same-cap R program on the identical reference images
 | [recovered](models/recovered/world.py) | 993 | 15.777 | 15.298 | 12.800 | +0.302 | 172 |
 | [slab](models/slab/world.py) | 9,907 | 19.664 | 19.208 | 14.529 | -0.870 | 1 |
 | [Free10](models/Free10/world.py) | 9,826 | 21.236 | 20.800 | 15.106 | +0.721 | 199 |
+| [CP5](models/CP5/world.py) | 4,913 | 19.160 | 18.798 | 13.419 | -0.219 | 44 |
+| [CP10](models/CP10/world.py) | 9,841 | 21.393 | 20.990 | 15.239 | +0.912 | 200 |
+| [CP30](models/CP30/world.py) | 29,112 | 23.304 | 22.819 | 16.728 | +1.380 | 199 |
 
 The [993 B field](models/recovered/world.py) fits 10 products of three linearly interpolated 24-knot curves. Each curve coefficient occupies three bits. Two fit in a printable character, so 720 coefficients cost 360 source bytes. A 10 × 4 readout uses 40 more. The remaining 593 bytes include the bounds, decoder and interface. It predicts a scalar and diffuse RGB. Removing direction dependence saves code and limits highlights. The proposed variable-length compressor was replaced with fixed-width coding.
 
@@ -34,9 +37,15 @@ The [slab field](models/slab/world.py) stores three 32 × 32 midpoint and signed
 
 ## Historical controls
 
-The mirrored CP controls are still rendering. We refit the earlier quantized CP recipe, including its parity split, smoothness regularization, rate-constrained path selection, recovery and a vertex color head. Only training images provided the bounds, geometry and appearance. The [templates](fit/cp/templates/) are decoder skeletons with empty payloads. Use the exported fields to render. At 10 kB we also tested [Free10](models/Free10/world.py), which spreads the same 42 X samples over the full domain. The mirrored version expands those samples to 84. This intervention trades symmetry for independent coverage and changes spatial resolution. The training visual hull's X-mirror IoU was 0.286 at resolution 112. It is a silhouette diagnostic, not ground-truth geometry.
+We refit the earlier quantized CP recipe, including its parity split, smoothness regularization, rate-constrained path selection, recovery and a vertex color head. Only training images provided the bounds, geometry and appearance. The [templates](fit/cp/templates/) are decoder skeletons with empty payloads. Use the exported fields to render. At 10 kB we also tested [Free10](models/Free10/world.py), which spreads the same 42 X samples over the full domain. The mirrored version expands those samples to 84. This intervention trades symmetry for independent coverage and changes spatial resolution. The training visual hull's X-mirror IoU was 0.286 at resolution 112. It is a silhouette diagnostic, not ground-truth geometry.
 
 The controls differ in optimization schedule, decoder and quantization from the blind fields. They compare complete recipes at byte ceilings. Differences cannot be attributed to tensor factorization alone. Recovery after worker crashes reused fitted geometry. The controller reran report generation for two completed studies without changing their fields.
+
+### What changed at 30 kB?
+
+R30000 allocates 15 planes of 60 × 60 samples. With two samples per ASCII character, those planes alone occupy 27,000 of 29,989 bytes. CP30 stores 160 triples with 80, 288 and 200 knots. Its adaptive stream codes the 90,880 curve entries jointly with the readout. This trades the flexibility of a plane for many more multiplicative terms and a finer sampling grid on each axis. The number of channels is not directly comparable across these architectures.
+
+The 10 kB mirrored control minus its full-domain variant measured +0.191 dB on test. The low hull IoU alone did not predict the size or sign of this difference. The mirrored program also carries odd channels, so it can represent some asymmetry.
 
 ## Verify and reproduce
 

@@ -1,0 +1,40 @@
+{
+  "plan": "8dc73b496d5fe6eebc54bac9f3013517cd55359361c1131c167634edd7290325",
+  "val_scores": {
+    "CP5": "a4d0fcc19be1826a388a1cc638890d6d8cdc238ac29badcb7cd841b7199d72b8",
+    "CP10": "7e02e0304e13200dee547e9d4c5ec0de34a13f4b82928a0263292aec41e8052b",
+    "CP30": "de4dd63f8ba7772e8123db29d7ad7d4ce4a70f6091b2b4e72c4ddd76d80f69d2"
+  },
+  "choices": [
+    {
+      "family": "*",
+      "cap_B": 5000,
+      "model": "CP5"
+    },
+    {
+      "family": "*",
+      "cap_B": 10000,
+      "model": "CP10"
+    },
+    {
+      "family": "*",
+      "cap_B": 30000,
+      "model": "CP30"
+    },
+    {
+      "family": "cp",
+      "cap_B": 5000,
+      "model": "CP5"
+    },
+    {
+      "family": "cp",
+      "cap_B": 10000,
+      "model": "CP10"
+    },
+    {
+      "family": "cp",
+      "cap_B": 30000,
+      "model": "CP30"
+    }
+  ]
+}

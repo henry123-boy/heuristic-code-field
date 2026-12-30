@@ -1,0 +1,37 @@
+{
+  "protocol": "drums-800-cycles8-white-raw-png-meanPSNR-field-e00a64e51bdb",
+  "models": {
+    "CP5": {
+      "cap_B": 5000,
+      "bytes": 4913,
+      "sha256": "0d425f991f1276b5f20c1ba44718b30aa0bd1e3169be3460ea2bd4d7ef1cc7b8",
+      "val_psnr": 19.160415143219627,
+      "val_fg": 14.025946986085852,
+      "freeze_sha256": "fcf616d309b96f924ae3443600d889afd9f231d4ccbcce55f2995caefa3555f6",
+      "val_scores_sha256": "a4d0fcc19be1826a388a1cc638890d6d8cdc238ac29badcb7cd841b7199d72b8",
+      "val_summary_sha256": "1e17328f539c2ec0c219da26d43d71bf2e0227b2756a478d5c5e2e1056636f94"
+    },
+    "CP10": {
+      "cap_B": 10000,
+      "bytes": 9841,
+      "sha256": "32164519311deb08448882a36eade3ec60c1fcd6d95459284b83e83b02691b3d",
+      "val_psnr": 21.39333534479358,
+      "val_fg": 15.94048883426297,
+      "freeze_sha256": "853076e24855f8ed539f581b4250a09b9bad79f07a6b903728788cbae5b94e7f",
+      "val_scores_sha256": "7e02e0304e13200dee547e9d4c5ec0de34a13f4b82928a0263292aec41e8052b",
+      "val_summary_sha256": "3ed3df6641f9cecda400f6a732dc28ac310a340dac3b421998df5e23b6ae64cc"
+    },
+    "CP30": {
+      "cap_B": 30000,
+      "bytes": 29112,
+      "sha256": "4218eb8e83c199ee8f0496f68aef76785d77448ba7df5b55658b5e49d24e54f7",
+      "val_psnr": 23.303906688372898,
+      "val_fg": 17.540712244150335,
+      "freeze_sha256": "66b083a1ea19379985ba1d3adc7bf441e9a511ea5b8fd60302622b4bb908e027",
+      "val_scores_sha256": "de4dd63f8ba7772e8123db29d7ad7d4ce4a70f6091b2b4e72c4ddd76d80f69d2",
+      "val_summary_sha256": "4254b903fe17bbb23d47b8bfcda10d241512938e18f40ac1fd088da6efdbd03e"
+    }
+  },
+  "locked_at": "2026-12-30T07:54:32.930126+00:00",
+  "val_dataset_sha256": "85d127ef0cae2ce87956482a5670969c6872580a6bcb9769371697bb935393f9"
+}

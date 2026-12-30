@@ -32,7 +32,7 @@ def main():
     original = {(r["split"], r["view"], r["model"]): r for r in rows(first / "per-view.csv")}
     entries = rows(ROOT / "per-view.csv")
     table = rows(ROOT / "results.csv")
-    expected = {"Free10", "recovered", "slab"}
+    expected = {"CP5", "CP10", "CP30", "Free10", "recovered", "slab"}
     check(len(table) == len(expected) and {r["model"] for r in table} == expected, "Programs")
     check(len(entries) == len(expected)*300, "Frame count")
     for result in table:

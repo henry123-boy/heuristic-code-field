@@ -15,7 +15,13 @@ python -Bu hulldiag.py
 for k in 5 10 30;do
  if [ ! -s fit/init$k.npz ];then python -Bu traincp.py "$k";fi
  if [ ! -s fit/geom${k}_s.npz ];then python -Bu rayfit.py "$k";fi
- if [ ! -s models/seed$k/world.py ];then python -Bu rate.py "$k";fi
+ if [ ! -s models/seed$k/world.py ];then
+   # A fresh worker can resume the vertex readout after a CUDA process crash.
+   if ! python -Bu rate.py "$k";then
+     test -s "fit/fix$k.npz"
+     python -Bu -c "from rate import finalize_model;finalize_model($k,'fix$k','seed$k')"
+   fi
+ fi
  mkdir -p "models/CP$k"
  cp "models/seed$k/world.py" "models/CP$k/world.py"
 done
