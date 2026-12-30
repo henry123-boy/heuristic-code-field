@@ -28,6 +28,10 @@ The bundled camera at index 0 is validation view 13. Open `render/0.png`. Use on
 
 Replaying a single frame can differ slightly from a batch. On the same host, the standalone R1000 preview differed from the saved frame at 4 of 640,000 pixels. PSNR against the original image changed from 16.014654 to 16.014683 dB. The hashes below refer to the saved outputs.
 
+## Verification notes
+
+The release checks verified 3,000 measurements from the first ladder and 1,800 from the [follow-up](followup/). A separate [integration test](../skills/heuristic-field-search/assets/surface800/tests/test_finalize.py) simulates an interrupted validation run with synthetic records. On the GPU host its first resume attempt failed without a diagnostic. Both reruns passed on the same revision. The cause is unresolved. The test uses temporary directories and does not produce any benchmark scores.
+
 ## Paired programs
 
 Each cell shows actual bytes and mean test PSNR in dB. Click a name for its program. Wins count paired views where search improved on base at the same cap.
